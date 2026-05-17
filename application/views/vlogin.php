@@ -71,6 +71,19 @@
             z-index: 1;
         }
 
+        .brand-logo-wrap {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+
+        .brand-logo {
+            width: 110px;
+            height: auto;
+            display: block;
+            object-fit: contain;
+        }
+
         /* Nama Perusahaan Styling */
         .brand-name {
             text-align: center;
@@ -182,6 +195,9 @@
 
     <!-- Container Form Glassmorphism -->
     <div class="glass-card">
+        <div class="brand-logo-wrap">
+            <img src="<?= base_url('assets/assets/img/logo%20abid%20karya%20warna%202.png') ?>" alt="Logo Abid Karya" class="brand-logo">
+        </div>
         
         <!-- Nama Perusahaan -->
         <div class="brand-name">PT. Abid Karya Konveksi</div>

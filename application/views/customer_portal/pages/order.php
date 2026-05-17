@@ -12,8 +12,8 @@ $selected_media_cetak_id = !empty($order_old['id_media_cetak']) ? (int) $order_o
 <section class="page-header-card accent">
     <div>
         <span class="section-kicker">Order Customer</span>
-        <h2>Customer tidak perlu login untuk melihat alur, tapi login diperlukan saat mengirim pesanan.</h2>
-        <p>Pilih produk, tentukan spesifikasi, lalu isi rincian ukuran. Minimal order tetap 12 pcs agar proses produksi bisa langsung ditindaklanjuti.</p>
+        <h2>Halaman ini digunakan untuk membuat pesanan dengan langkah yang jelas dan berurutan.</h2>
+        <p>Anda bisa membaca alurnya lebih dulu. Saat sudah siap memesan, pilih produk, isi detail pesanan, lalu kirim data order. Minimal pesanan tetap 12 pcs.</p>
     </div>
     <div class="header-stat-boxes">
         <div>
@@ -39,9 +39,9 @@ $selected_media_cetak_id = !empty($order_old['id_media_cetak']) ? (int) $order_o
         <div class="selected-product-copy">
             <span class="section-kicker">Produk Dipilih</span>
             <h3><?php echo htmlspecialchars($selected_product->nama_produk, ENT_QUOTES, 'UTF-8'); ?></h3>
-            <p><?php echo !empty($selected_product->deskripsi) ? htmlspecialchars($selected_product->deskripsi, ENT_QUOTES, 'UTF-8') : 'Produk ini siap dikustom sesuai kebutuhan Anda.'; ?></p>
+            <p><?php echo !empty($selected_product->deskripsi) ? htmlspecialchars($selected_product->deskripsi, ENT_QUOTES, 'UTF-8') : 'Produk ini dapat disesuaikan dengan kebutuhan pesanan Anda.'; ?></p>
             <div class="selected-product-meta">
-                <span><?php echo !empty($selected_product->nama_kategori) ? htmlspecialchars($selected_product->nama_kategori, ENT_QUOTES, 'UTF-8') : 'Produk custom'; ?></span>
+                <span>Produk custom</span>
                 <strong>Rp <?php echo number_format((float) $selected_product->harga, 0, ',', '.'); ?></strong>
             </div>
         </div>
@@ -51,8 +51,8 @@ $selected_media_cetak_id = !empty($order_old['id_media_cetak']) ? (int) $order_o
 <?php if (!empty($is_logged_in_customer)): ?>
     <section class="customer-order-form-card">
         <div class="customer-order-form-head">
-            <h2>Form Pemesanan Pakaian</h2>
-            <p>Silakan isi detail pesanan Anda. Minimal order <?php echo (int) $minimum_order_qty; ?> Pcs.</p>
+            <h2>Form Pesanan</h2>
+            <p>Silakan isi data pesanan Anda dengan lengkap. Minimal pesanan <?php echo (int) $minimum_order_qty; ?> pcs.</p>
         </div>
 
         <?php if (!empty($order_error)): ?>
@@ -70,12 +70,12 @@ $selected_media_cetak_id = !empty($order_old['id_media_cetak']) ? (int) $order_o
                     <select name="id_produk" id="id_produk" class="customer-select" required>
                         <option value="">Pilih Produk</option>
                         <?php foreach ($produk as $p): ?>
-                            <option value="<?php echo $p->id_produk; ?>" data-kategori="<?php echo isset($p->id_kategori) ? (int) $p->id_kategori : ''; ?>" data-kategori-label="<?php echo isset($p->nama_kategori) ? htmlspecialchars($p->nama_kategori, ENT_QUOTES, 'UTF-8') : ''; ?>" <?php echo $selected_product_id === (int) $p->id_produk ? 'selected' : ''; ?>>
+                            <option value="<?php echo $p->id_produk; ?>" <?php echo $selected_product_id === (int) $p->id_produk ? 'selected' : ''; ?>>
                                 <?php echo htmlspecialchars($p->nama_produk, ENT_QUOTES, 'UTF-8'); ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
-                    <small class="customer-field-note" id="product-category-note">Pilih produk terlebih dahulu agar detail order menyesuaikan kategori.</small>
+                    <small class="customer-field-note" id="product-category-note">Pilih produk terlebih dahulu agar pilihan detail pesanan menyesuaikan jenis produk.</small>
                 </div>
 
                 <div class="customer-field">
@@ -83,12 +83,12 @@ $selected_media_cetak_id = !empty($order_old['id_media_cetak']) ? (int) $order_o
                     <select name="id_varian" id="id_varian" class="customer-select" data-label="Varian" required>
                         <option value="">Pilih Varian</option>
                         <?php foreach ($varian as $v): ?>
-                            <option value="<?php echo $v->id_varian; ?>" data-kategori="<?php echo isset($v->id_kategori) ? (int) $v->id_kategori : ''; ?>" <?php echo $selected_varian_id === (int) $v->id_varian ? 'selected' : ''; ?>>
+                            <option value="<?php echo $v->id_varian; ?>" data-produk="<?php echo isset($v->id_produk) ? (int) $v->id_produk : ''; ?>" <?php echo $selected_varian_id === (int) $v->id_varian ? 'selected' : ''; ?>>
                                 <?php echo htmlspecialchars($v->nama_varian, ENT_QUOTES, 'UTF-8'); ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
-                    <small class="customer-field-note" id="id_varian_note">Varian umum tetap bisa dipakai untuk semua kategori produk.</small>
+                    <small class="customer-field-note" id="id_varian_note">Pilihan varian akan disesuaikan otomatis dengan produk yang Anda pilih.</small>
                 </div>
 
                 <div class="customer-field">
@@ -96,25 +96,27 @@ $selected_media_cetak_id = !empty($order_old['id_media_cetak']) ? (int) $order_o
                     <select name="id_jenis_kain" id="id_jenis_kain" class="customer-select" data-label="Jenis Kain" required>
                         <option value="">Pilih Jenis Kain</option>
                         <?php foreach ($jenis_kain as $jk): ?>
-                            <option value="<?php echo $jk->id_jenis_kain; ?>" data-kategori="<?php echo isset($jk->id_kategori) ? (int) $jk->id_kategori : ''; ?>" <?php echo $selected_kain_id === (int) $jk->id_jenis_kain ? 'selected' : ''; ?>>
+                            <option value="<?php echo $jk->id_jenis_kain; ?>" data-produk="<?php echo isset($jk->id_produk) ? (int) $jk->id_produk : ''; ?>" <?php echo $selected_kain_id === (int) $jk->id_jenis_kain ? 'selected' : ''; ?>>
                                 <?php echo htmlspecialchars($jk->nama_kain, ENT_QUOTES, 'UTF-8'); ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
-                    <small class="customer-field-note" id="id_jenis_kain_note">Jenis kain akan difilter otomatis sesuai kategori produk.</small>
+                    <small class="customer-field-note" id="id_jenis_kain_note">Pilihan jenis kain akan disesuaikan otomatis dengan produk yang Anda pilih.</small>
                 </div>
 
                 <div class="customer-field">
                     <label for="id_warna">Warna</label>
-                    <select name="id_warna" id="id_warna" class="customer-select" data-label="Warna" required>
+                    <select name="id_warna" id="id_warna" class="customer-select customer-select-native d-none" data-label="Warna" required>
                         <option value="">Pilih Warna</option>
                         <?php foreach ($warna as $w): ?>
-                            <option value="<?php echo $w->id_warna; ?>" data-kategori="<?php echo isset($w->id_kategori) ? (int) $w->id_kategori : ''; ?>" <?php echo $selected_warna_id === (int) $w->id_warna ? 'selected' : ''; ?>>
+                            <option value="<?php echo $w->id_warna; ?>" data-kain="<?php echo isset($w->id_jenis_kain) ? (int) $w->id_jenis_kain : ''; ?>" data-color="<?php echo htmlspecialchars(!empty($w->hex_color) ? $w->hex_color : '#D1D5DB', ENT_QUOTES, 'UTF-8'); ?>" <?php echo $selected_warna_id === (int) $w->id_warna ? 'selected' : ''; ?>>
                                 <?php echo htmlspecialchars($w->nama_warna, ENT_QUOTES, 'UTF-8'); ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
-                    <small class="customer-field-note" id="id_warna_note">Warna akan difilter otomatis sesuai kategori produk.</small>
+                    <div class="customer-color-picker" id="id_warna_picker" data-empty-text="Belum ada warna untuk jenis kain ini."></div>
+                    <small class="customer-field-note customer-color-value" id="id_warna_value">Belum memilih warna.</small>
+                    <small class="customer-field-note" id="id_warna_note">Pilihan warna akan disesuaikan otomatis dengan produk yang Anda pilih.</small>
                 </div>
             </div>
 
@@ -123,24 +125,24 @@ $selected_media_cetak_id = !empty($order_old['id_media_cetak']) ? (int) $order_o
                 <select name="id_media_cetak" id="id_media_cetak" class="customer-select" data-label="Media Cetak">
                     <option value="">Pilih Media Cetak</option>
                     <?php foreach ($media_cetak as $mc): ?>
-                        <option value="<?php echo $mc->id_media_cetak; ?>" data-kategori="<?php echo isset($mc->id_kategori) ? (int) $mc->id_kategori : ''; ?>" <?php echo $selected_media_cetak_id === (int) $mc->id_media_cetak ? 'selected' : ''; ?>>
+                        <option value="<?php echo $mc->id_media_cetak; ?>" data-produk="<?php echo isset($mc->id_produk) ? (int) $mc->id_produk : ''; ?>" <?php echo $selected_media_cetak_id === (int) $mc->id_media_cetak ? 'selected' : ''; ?>>
                             <?php echo htmlspecialchars($mc->nama_media_cetak, ENT_QUOTES, 'UTF-8'); ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
-                <small class="customer-field-note" id="id_media_cetak_note">Media cetak akan difilter otomatis sesuai kategori produk.</small>
+                <small class="customer-field-note" id="id_media_cetak_note">Pilihan media cetak akan disesuaikan otomatis dengan produk yang Anda pilih.</small>
             </div>
 
             <div class="customer-upload-wrap">
-                <label for="gambar">Upload Desain Gambar / Mockup (Opsional)</label>
+                <label for="gambar">Upload desain atau contoh gambar (opsional)</label>
                 <input type="file" name="gambar" id="gambar" class="customer-file-input" accept=".jpg,.jpeg,.png,.webp,image/*">
-                <small>Format: JPG, JPEG, PNG, WEBP. Maksimal 10MB.</small>
+                <small>Format file: JPG, JPEG, PNG, atau WEBP. Ukuran maksimal 10MB.</small>
             </div>
 
             <div class="customer-size-wrap">
                 <div class="size-head-row">
-                    <label>Rincian Ukuran (Pcs)</label>
-                    <span class="size-total-badge">Total Qty: <strong id="total_jumlah">0</strong> Pcs</span>
+                    <label>Rincian ukuran per pcs</label>
+                    <span class="size-total-badge">Total jumlah: <strong id="total_jumlah">0</strong> pcs</span>
                 </div>
 
                 <div class="customer-size-grid">
@@ -153,20 +155,20 @@ $selected_media_cetak_id = !empty($order_old['id_media_cetak']) ? (int) $order_o
                     <?php endforeach; ?>
                 </div>
 
-                <p class="customer-order-note" id="minimum-order-note">*Total order belum memenuhi batas minimum (<?php echo (int) $minimum_order_qty; ?> Pcs).</p>
+                <p class="customer-order-note" id="minimum-order-note">*Jumlah pesanan belum memenuhi batas minimum yaitu <?php echo (int) $minimum_order_qty; ?> pcs.</p>
             </div>
 
-            <p class="customer-submit-help">Setelah pesanan dikirim, Anda akan langsung diarahkan ke WhatsApp admin untuk lanjut konsultasi desain dan validasi mockup.</p>
-            <button type="submit" class="customer-submit-btn">Kirim Pesanan</button>
+            <p class="customer-submit-help">Setelah pesanan dikirim, Anda akan diarahkan ke WhatsApp admin untuk konfirmasi, konsultasi desain, dan pengecekan detail order.</p>
+            <button type="submit" class="customer-submit-btn">Kirim Pesanan Sekarang</button>
         </form>
     </section>
 <?php else: ?>
     <section class="empty-state-card large">
-        <h3>Login untuk mulai mengisi form pesanan</h3>
-        <p>Begitu login sebagai customer, form pemesanan lengkap akan muncul di halaman ini dan Anda bisa langsung kirim detail order.</p>
+        <h3>Silakan login untuk mulai membuat pesanan</h3>
+        <p>Setelah login sebagai customer, form pesanan lengkap akan muncul di halaman ini dan Anda bisa langsung mengisi detail order.</p>
         <div class="hero-actions">
-            <a href="<?php echo site_url('auth?redirect=' . rawurlencode(!empty($selected_product_id) ? 'user/order?produk=' . $selected_product_id : 'user/order')); ?>" class="btn btn-dark">Login untuk Order</a>
-            <a href="<?php echo site_url('user/katalog'); ?>" class="btn btn-outline-dark">Kembali ke Katalog</a>
+            <a href="<?php echo site_url('auth?redirect=' . rawurlencode(!empty($selected_product_id) ? 'user/order?produk=' . $selected_product_id : 'user/order')); ?>" class="btn btn-dark">Login untuk Membuat Pesanan</a>
+            <a href="<?php echo site_url('user/katalog'); ?>" class="btn btn-outline-dark">Kembali Lihat Produk</a>
         </div>
     </section>
 <?php endif; ?>
@@ -176,7 +178,7 @@ $selected_media_cetak_id = !empty($order_old['id_media_cetak']) ? (int) $order_o
         <div class="section-heading">
             <div>
                 <span class="section-kicker">Pesanan Aktif</span>
-                <h3>Pesanan customer yang sedang login</h3>
+                <h3>Pesanan yang sedang berjalan di akun Anda</h3>
             </div>
         </div>
 
@@ -211,8 +213,8 @@ $selected_media_cetak_id = !empty($order_old['id_media_cetak']) ? (int) $order_o
             </div>
         <?php else: ?>
             <div class="empty-state-card">
-                <h3>Belum ada order aktif</h3>
-                <p>Silakan isi form di atas dan kirim pesanan pertama Anda.</p>
+                <h3>Belum ada pesanan aktif</h3>
+                <p>Silakan isi form di atas untuk mengirim pesanan pertama Anda.</p>
             </div>
         <?php endif; ?>
     </section>
@@ -224,6 +226,40 @@ $selected_media_cetak_id = !empty($order_old['id_media_cetak']) ? (int) $order_o
         margin-top: 6px;
         color: #6c757d;
         font-size: 0.85rem;
+    }
+
+    .customer-color-picker {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 12px;
+    }
+
+    .customer-color-swatch {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 2px solid rgba(15, 23, 42, 0.18);
+        background: var(--swatch-color, #d1d5db);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .customer-color-swatch:hover {
+        transform: translateY(-1px);
+    }
+
+    .customer-color-swatch.is-selected {
+        border-color: #0f172a;
+        box-shadow: 0 0 0 3px #fff inset, 0 0 0 2px #0f172a;
+    }
+
+    .customer-color-swatch[hidden] {
+        display: none;
+    }
+
+    .customer-color-empty {
+        color: #6c757d;
+        font-size: 0.9rem;
     }
 </style>
 
@@ -244,27 +280,11 @@ $selected_media_cetak_id = !empty($order_old['id_media_cetak']) ? (int) $order_o
             return;
         }
 
-        function parseCategoryList(text) {
-            var rawValue = String(text || '').trim();
-
-            if (!rawValue) {
-                return [];
-            }
-
-            return rawValue
-                .split(/[\r\n,;|]+/)
-                .map(function (item) {
-                    return String(item || '').trim();
-                })
-                .filter(Boolean);
-        }
-
-        function updateSelectState(selectElement, productCategory, productCategoryLabel) {
+        function updateProductSelectState(selectElement, productId) {
             var firstOption = selectElement.options[0];
             var noteElement = document.getElementById(selectElement.id + '_note');
             var hasVisibleOption = false;
             var selectedOptionStillVisible = false;
-            var hasGlobalOption = false;
 
             Array.prototype.forEach.call(selectElement.options, function (option, index) {
                 if (index === 0) {
@@ -272,12 +292,8 @@ $selected_media_cetak_id = !empty($order_old['id_media_cetak']) ? (int) $order_o
                     return;
                 }
 
-                var allowedCategories = parseCategoryList(option.getAttribute('data-kategori'));
-                var isVisible = !productCategory || allowedCategories.length === 0 || allowedCategories.indexOf(productCategory) !== -1;
-
-                if (allowedCategories.length === 0) {
-                    hasGlobalOption = true;
-                }
+                var optionProduct = String(option.getAttribute('data-produk') || '').trim();
+                var isVisible = !productId || !optionProduct || optionProduct === productId;
 
                 option.hidden = !isVisible;
 
@@ -294,47 +310,170 @@ $selected_media_cetak_id = !empty($order_old['id_media_cetak']) ? (int) $order_o
                 selectElement.value = '';
             }
 
-            selectElement.disabled = !!productCategory && !hasVisibleOption;
+            selectElement.disabled = !!productId && !hasVisibleOption;
 
             if (firstOption) {
-                if (!productCategory) {
+                if (!productId) {
                     firstOption.text = 'Pilih ' + selectElement.getAttribute('data-label');
                 } else if (!hasVisibleOption) {
-                    firstOption.text = 'Tidak ada opsi untuk kategori ini';
+                    firstOption.text = 'Tidak ada opsi untuk produk ini';
                 } else {
                     firstOption.text = 'Pilih ' + selectElement.getAttribute('data-label');
                 }
             }
 
             if (noteElement) {
-                if (!productCategory) {
-                    noteElement.textContent = 'Pilih produk terlebih dahulu agar daftar ' + selectElement.getAttribute('data-label').toLowerCase() + ' menyesuaikan.';
+                if (!productId) {
+                    noteElement.textContent = 'Pilih produk terlebih dahulu agar pilihan ' + selectElement.getAttribute('data-label').toLowerCase() + ' menyesuaikan.';
                 } else if (!hasVisibleOption) {
-                    noteElement.textContent = 'Belum ada ' + selectElement.getAttribute('data-label').toLowerCase() + ' yang cocok untuk kategori ' + productCategoryLabel + '.';
-                } else if (hasGlobalOption) {
-                    noteElement.textContent = 'Menampilkan opsi ' + selectElement.getAttribute('data-label').toLowerCase() + ' untuk kategori ' + productCategoryLabel + ', termasuk opsi umum.';
+                    noteElement.textContent = 'Belum ada pilihan ' + selectElement.getAttribute('data-label').toLowerCase() + ' untuk produk ini.';
                 } else {
-                    noteElement.textContent = 'Menampilkan opsi ' + selectElement.getAttribute('data-label').toLowerCase() + ' khusus kategori ' + productCategoryLabel + '.';
+                    noteElement.textContent = 'Pilihan ' + selectElement.getAttribute('data-label').toLowerCase() + ' sudah menyesuaikan produk.';
                 }
             }
         }
 
-        function syncCategoryFilters() {
-            var selectedProduct = productSelect.options[productSelect.selectedIndex];
-            var productCategory = selectedProduct ? String(selectedProduct.getAttribute('data-kategori') || '').trim() : '';
-            var productCategoryLabel = selectedProduct ? String(selectedProduct.getAttribute('data-kategori-label') || '').trim() : '';
+        function syncColorPicker(selectElement) {
+            var pickerElement = document.getElementById(selectElement.id + '_picker');
+            var valueElement = document.getElementById(selectElement.id + '_value');
+            var hasVisibleSwatch = false;
+
+            if (!pickerElement) {
+                return;
+            }
+
+            Array.prototype.forEach.call(pickerElement.querySelectorAll('[data-value]'), function (button) {
+                var option = selectElement.querySelector('option[value="' + button.getAttribute('data-value') + '"]');
+                var isVisible = !!option && !option.hidden;
+                var isSelected = !!option && option.selected && isVisible;
+
+                button.hidden = !isVisible;
+                button.classList.toggle('is-selected', isSelected);
+
+                if (isVisible) {
+                    hasVisibleSwatch = true;
+                }
+            });
+
+            var emptyState = pickerElement.querySelector('.customer-color-empty');
+            if (emptyState) {
+                emptyState.hidden = hasVisibleSwatch;
+            }
+
+            if (valueElement) {
+                var selectedOption = selectElement.options[selectElement.selectedIndex];
+                valueElement.textContent = selectedOption && selectedOption.value
+                    ? 'Warna terpilih: ' + selectedOption.text
+                    : 'Belum memilih warna.';
+            }
+        }
+
+        function buildColorPicker(selectElement) {
+            var pickerElement = document.getElementById(selectElement.id + '_picker');
+
+            if (!pickerElement) {
+                return;
+            }
+
+            pickerElement.innerHTML = '';
+
+            Array.prototype.forEach.call(selectElement.options, function (option, index) {
+                var button;
+
+                if (index === 0) {
+                    return;
+                }
+
+                button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'customer-color-swatch';
+                button.setAttribute('data-value', option.value);
+                button.setAttribute('title', option.text);
+                button.setAttribute('aria-label', option.text);
+                button.style.setProperty('--swatch-color', option.getAttribute('data-color') || '#D1D5DB');
+
+                button.addEventListener('click', function () {
+                    selectElement.value = option.value;
+                    Array.prototype.forEach.call(selectElement.options, function (item) {
+                        item.selected = item.value === option.value;
+                    });
+                    syncColorPicker(selectElement);
+                });
+
+                pickerElement.appendChild(button);
+            });
+
+            var emptyState = document.createElement('div');
+            emptyState.className = 'customer-color-empty';
+            emptyState.textContent = pickerElement.getAttribute('data-empty-text') || 'Belum ada warna yang tersedia.';
+            pickerElement.appendChild(emptyState);
+
+            syncColorPicker(selectElement);
+        }
+
+        function updateWarnaState() {
+            var kainId = kainSelect.value;
+            var firstOption = warnaSelect.options[0];
+            var noteElement = document.getElementById('id_warna_note');
+            var hasVisibleOption = false;
+            var selectedOptionStillVisible = false;
+
+            Array.prototype.forEach.call(warnaSelect.options, function (option, index) {
+                if (index === 0) {
+                    option.hidden = false;
+                    return;
+                }
+
+                var optionKain = String(option.getAttribute('data-kain') || '').trim();
+                var isVisible = !kainId || !optionKain || optionKain === kainId;
+                option.hidden = !isVisible;
+
+                if (isVisible) {
+                    hasVisibleOption = true;
+                }
+
+                if (isVisible && option.selected) {
+                    selectedOptionStillVisible = true;
+                }
+            });
+
+            if (!selectedOptionStillVisible) {
+                warnaSelect.value = '';
+            }
+
+            warnaSelect.disabled = !!kainId && !hasVisibleOption;
+
+            if (firstOption) {
+                firstOption.text = kainId && !hasVisibleOption
+                    ? 'Tidak ada warna untuk jenis kain ini'
+                    : 'Pilih Warna';
+            }
+
+            if (noteElement) {
+                noteElement.textContent = !kainId
+                    ? 'Pilih jenis kain terlebih dahulu agar warna menyesuaikan.'
+                    : hasVisibleOption
+                        ? 'Pilihan warna sudah menyesuaikan jenis kain.'
+                        : 'Belum ada warna untuk jenis kain ini.';
+            }
+
+            syncColorPicker(warnaSelect);
+        }
+
+        function syncProductFilters() {
+            var productId = productSelect.value;
             var productCategoryNote = document.getElementById('product-category-note');
 
             if (productCategoryNote) {
-                productCategoryNote.textContent = productCategoryLabel
-                    ? 'Kategori produk aktif: ' + productCategoryLabel + '. Opsi di bawah sudah difilter otomatis.'
-                    : 'Pilih produk terlebih dahulu agar detail order menyesuaikan kategori.';
+                productCategoryNote.textContent = productId
+                    ? 'Pilihan detail pesanan sudah disesuaikan otomatis dengan produk.'
+                    : 'Pilih produk terlebih dahulu agar detail pesanan menyesuaikan jenis produk.';
             }
 
-            updateSelectState(varianSelect, productCategory, productCategoryLabel);
-            updateSelectState(mediaCetakSelect, productCategory, productCategoryLabel);
-            updateSelectState(kainSelect, productCategory, productCategoryLabel);
-            updateSelectState(warnaSelect, productCategory, productCategoryLabel);
+            updateProductSelectState(varianSelect, productId);
+            updateProductSelectState(mediaCetakSelect, productId);
+            updateProductSelectState(kainSelect, productId);
+            updateWarnaState();
         }
 
         function updateTotalJumlah() {
@@ -359,9 +498,14 @@ $selected_media_cetak_id = !empty($order_old['id_media_cetak']) ? (int) $order_o
             input.addEventListener('input', updateTotalJumlah);
         });
 
-        productSelect.addEventListener('change', syncCategoryFilters);
+        buildColorPicker(warnaSelect);
+        productSelect.addEventListener('change', syncProductFilters);
+        kainSelect.addEventListener('change', updateWarnaState);
+        warnaSelect.addEventListener('change', function () {
+            syncColorPicker(warnaSelect);
+        });
 
-        syncCategoryFilters();
+        syncProductFilters();
         updateTotalJumlah();
 
         orderForm.addEventListener('submit', function (event) {

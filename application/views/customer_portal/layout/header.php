@@ -5,7 +5,7 @@
                 <i class="fas fa-bars"></i>
             </button>
             <a href="<?php echo site_url('user/dashboard'); ?>" class="brand-link">
-                <span class="brand-mark">AK</span>
+                <img src="<?php echo base_url('assets/assets/img/logo%20abid%20karya%20warna%202.png'); ?>" alt="Logo Abid Karya" class="brand-mark">
                 <span>
                     <strong>Abid Konveksi</strong>
                     <small>Portal Customer</small>

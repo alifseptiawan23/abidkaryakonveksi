@@ -10,6 +10,7 @@
     --portal-deep: #4a2f1b;
     --portal-dark: #23150c;
     --portal-shadow: 0 20px 50px rgba(78, 49, 22, 0.12);
+    --customer-topbar-offset: 96px;
 }
 
 * {
@@ -24,6 +25,12 @@ body.customer-portal-body {
         linear-gradient(180deg, #f8f4ed 0%, var(--portal-bg) 100%);
     color: var(--portal-text);
     font-family: 'Plus Jakarta Sans', sans-serif;
+    overflow-x: hidden;
+}
+
+img,
+svg {
+    max-width: 100%;
 }
 
 a {
@@ -63,14 +70,10 @@ a {
 }
 
 .brand-mark {
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 0.9rem;
-    display: grid;
-    place-items: center;
-    font-weight: 800;
-    background: linear-gradient(135deg, var(--portal-accent), #ffd08a);
-    color: var(--portal-dark);
+    width: 4rem;
+    height: 4rem;
+    display: block;
+    object-fit: contain;
 }
 
 .sidebar-toggle-btn {
@@ -108,7 +111,7 @@ a {
 .customer-layout {
     display: grid;
     grid-template-columns: 320px 1fr;
-    min-height: calc(100vh - 74px);
+    min-height: calc(100vh - var(--customer-topbar-offset));
 }
 
 .customer-sidebar {
@@ -894,11 +897,11 @@ a {
 .customer-order-note {
     margin: 0.8rem 0 0;
     color: #d9534f;
-    display: none;
+    display: none !important;
 }
 
 .customer-order-note.is-visible {
-    display: block;
+    display: block !important;
 }
 
 .customer-submit-help {
@@ -1021,11 +1024,14 @@ a {
 
     .customer-sidebar {
         position: fixed;
-        inset: 74px auto 0 0;
+        inset: var(--customer-topbar-offset) auto 0 0;
         width: min(320px, calc(100vw - 2rem));
+        max-height: calc(100vh - var(--customer-topbar-offset));
+        overflow-y: auto;
         transform: translateX(-105%);
         transition: transform 0.25s ease;
         z-index: 25;
+        box-shadow: 18px 0 45px rgba(0, 29, 57, 0.16);
     }
 
     .customer-sidebar.is-open {
@@ -1038,6 +1044,16 @@ a {
 }
 
 @media (max-width: 767px) {
+    :root {
+        --customer-topbar-offset: 74px;
+    }
+
+    .customer-topbar {
+        gap: 0.75rem;
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+    }
+
     .customer-topbar,
     .customer-content,
     .customer-footer {
@@ -1045,8 +1061,91 @@ a {
         padding-right: 1rem;
     }
 
+    .topbar-left,
+    .brand-link {
+        gap: 0.65rem;
+        min-width: 0;
+    }
+
     .topbar-right {
         gap: 0.5rem;
+        flex-shrink: 0;
+    }
+
+    .brand-link span {
+        min-width: 0;
+    }
+
+    .brand-link strong,
+    .brand-link small {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .brand-mark {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+
+    .sidebar-toggle-btn {
+        width: 2.45rem;
+        height: 2.45rem;
+        flex: 0 0 auto;
+    }
+
+    .customer-sidebar {
+        padding: 1rem;
+    }
+
+    .customer-content {
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+        gap: 1rem;
+    }
+
+    .content-card,
+    .page-header-card,
+    .empty-state-card,
+    .customer-order-form-card {
+        border-radius: 1.1rem;
+    }
+
+    .content-card,
+    .page-header-card {
+        padding: 1.1rem;
+    }
+
+    .page-header-card h2 {
+        font-size: 1.45rem;
+        line-height: 1.25;
+    }
+
+    .page-header-card p,
+    .empty-state-card p {
+        line-height: 1.65;
+    }
+
+    .header-stat-boxes {
+        width: 100%;
+    }
+
+    .header-stat-boxes div {
+        flex: 1 1 130px;
+    }
+
+    .empty-state-card,
+    .empty-state-card.large {
+        padding: 2rem 1rem;
+    }
+
+    .hero-actions {
+        width: 100%;
+    }
+
+    .hero-actions .btn {
+        flex: 1 1 100%;
+        width: 100%;
     }
 
     .account-pill {
@@ -1079,6 +1178,92 @@ a {
     .customer-order-grid {
         grid-template-columns: 1fr;
     }
+
+    .customer-order-form-card {
+        padding: 1.25rem;
+    }
+
+    .customer-order-form-head {
+        text-align: left;
+    }
+
+    .customer-order-form-head h2 {
+        font-size: 1.55rem;
+    }
+
+    .customer-order-form-head p {
+        font-size: 0.98rem;
+    }
+
+    .customer-select,
+    .customer-file-input {
+        min-height: 3.15rem;
+        border-radius: 0.85rem;
+    }
+
+    .customer-size-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .size-head-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .customer-submit-btn {
+        font-size: 1.1rem;
+    }
+}
+
+@media (max-width: 575px) {
+    .brand-link span {
+        display: none;
+    }
+
+    .topbar-action {
+        padding: 0.42rem 0.72rem;
+        font-size: 0.82rem;
+    }
+
+    .customer-sidebar {
+        width: min(300px, calc(100vw - 1rem));
+    }
+
+    .sidebar-intro,
+    .sidebar-note {
+        padding: 1rem;
+        border-radius: 1rem;
+    }
+
+    .sidebar-link {
+        border-radius: 0.85rem;
+        padding: 0.85rem 0.9rem;
+    }
+
+    .section-kicker,
+    .eyebrow {
+        font-size: 0.68rem;
+    }
+
+    .header-stat-boxes div {
+        min-width: 0;
+        flex-basis: 100%;
+    }
+
+    .customer-size-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .customer-size-item input {
+        min-height: 2.8rem;
+        font-size: 1.15rem;
+    }
+
+    .footer-brand,
+    .footer-links,
+    .footer-social {
+        width: 100%;
+    }
 }
 
 /* Customer Blue Palette Override */
@@ -1105,11 +1290,6 @@ body.customer-portal-body {
 
 .customer-topbar {
     background: linear-gradient(135deg, var(--portal-dark), var(--portal-accent));
-}
-
-.brand-mark {
-    background: linear-gradient(135deg, var(--portal-accent), #7bbde8);
-    color: #fff;
 }
 
 .customer-sidebar {

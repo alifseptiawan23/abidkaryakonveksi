@@ -3,25 +3,25 @@
             <div class="sidebar-panel">
                 <div class="sidebar-intro">
                     <p class="sidebar-label">Menu Customer</p>
-                    <h1>Kelola katalog dan pesanan dari satu tempat.</h1>
+                    <h1>Lihat produk, buat pesanan, dan cek riwayat dengan langkah yang lebih mudah dipahami.</h1>
                 </div>
 
                 <nav class="sidebar-nav">
                     <a href="<?php echo site_url('user/dashboard'); ?>" class="sidebar-link <?php echo (isset($current_page) && $current_page === 'dashboard') ? 'is-active' : ''; ?>">
                         <i class="fas fa-house"></i>
-                        <span>Tampilan Awal</span>
+                        <span>Beranda</span>
                     </a>
                     <a href="<?php echo site_url('user/katalog'); ?>" class="sidebar-link <?php echo (isset($current_page) && $current_page === 'katalog') ? 'is-active' : ''; ?>">
                         <i class="fas fa-shirt"></i>
-                        <span>Katalog</span>
+                        <span>Lihat Produk</span>
                     </a>
                     <a href="<?php echo site_url('user/order'); ?>" class="sidebar-link <?php echo (isset($current_page) && $current_page === 'order') ? 'is-active' : ''; ?>">
                         <i class="fas fa-bag-shopping"></i>
-                        <span>Order</span>
+                        <span>Buat Pesanan</span>
                     </a>
                     <a href="<?php echo site_url('user/history'); ?>" class="sidebar-link <?php echo (isset($current_page) && $current_page === 'history') ? 'is-active' : ''; ?>">
                         <i class="fas fa-clock-rotate-left"></i>
-                        <span>History</span>
+                        <span>Riwayat Pesanan</span>
                     </a>
                 </nav>
 

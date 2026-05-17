@@ -4,9 +4,9 @@ $summary_cancel = isset($summary->batal) ? (int) $summary->batal : 0;
 ?>
 <section class="page-header-card">
     <div>
-        <span class="section-kicker">History</span>
-        <h2>Riwayat pesanan customer tersusun lebih rapi dan mudah dicek ulang.</h2>
-        <p>Halaman ini membantu Anda melihat transaksi sebelumnya, status terakhir, dan detail pesanan untuk kebutuhan reorder.</p>
+        <span class="section-kicker">Riwayat Pesanan</span>
+        <h2>Di halaman ini Anda bisa melihat riwayat pesanan dengan lebih mudah.</h2>
+        <p>Gunakan halaman ini untuk mengecek pesanan yang pernah dibuat, melihat status terakhir, dan membuka kembali detail order saat ingin pesan ulang.</p>
     </div>
     <div class="header-stat-boxes">
         <div>
@@ -62,15 +62,15 @@ $summary_cancel = isset($summary->batal) ? (int) $summary->batal : 0;
         </section>
     <?php else: ?>
         <section class="empty-state-card large">
-            <h3>History pesanan masih kosong</h3>
-            <p>Begitu Anda memiliki order, daftar transaksi akan muncul di halaman ini.</p>
-            <a href="<?php echo site_url('user/order'); ?>" class="btn btn-warning">Mulai dari halaman order</a>
+            <h3>Riwayat pesanan masih kosong</h3>
+            <p>Setelah Anda mengirim pesanan, daftar transaksi akan otomatis muncul di halaman ini.</p>
+            <a href="<?php echo site_url('user/order'); ?>" class="btn btn-warning">Buka halaman pesanan</a>
         </section>
     <?php endif; ?>
 <?php else: ?>
     <section class="empty-state-card large">
-        <h3>Login untuk melihat history pribadi</h3>
-        <p>History hanya ditampilkan untuk akun customer yang sedang login agar data pesanan tetap rapi dan aman.</p>
+        <h3>Silakan login untuk melihat riwayat pesanan Anda</h3>
+        <p>Riwayat pesanan hanya ditampilkan untuk akun yang sedang login agar data pesanan tetap aman dan tidak tercampur dengan milik orang lain.</p>
         <a href="<?php echo site_url('auth'); ?>" class="btn btn-dark">Login Sekarang</a>
     </section>
 <?php endif; ?>

@@ -4,23 +4,30 @@ class Auth_model extends CI_Model {
     // LOGIN
     public function login($username, $password)
     {
-        return $this->db->get_where('users', [
-            'username' => $username,
-            'password' => md5($password)
-        ])->row();
+        $this->db->select('users.*, customer.id AS id_customer, admin.id_admin');
+        $this->db->from('users');
+        $this->db->join('customer', '(customer.id_user = users.id OR (customer.id_user IS NULL AND customer.nama_customer = users.username))', 'left', FALSE);
+        $this->db->join('admin', 'admin.id_user = users.id', 'left');
+        $this->db->where('users.username', $username);
+        $this->db->where('users.password', md5($password));
+
+        return $this->db->get()->row();
     }
 
     // REGISTER USER + AUTO CUSTOMER
     public function register_user($data_customer, $data_user)
     {
-        // insert ke customer dulu
+        $this->db->trans_start();
+
+        $this->db->insert('users', $data_user);
+        $id_user = $this->db->insert_id();
+
+        $data_customer['id_user'] = $id_user;
         $this->db->insert('customer', $data_customer);
-        $id_customer = $this->db->insert_id();
 
-        // insert ke users (role user saja)
-        $data_user['id_customer'] = $id_customer;
+        $this->db->trans_complete();
 
-        return $this->db->insert('users', $data_user);
+        return $this->db->trans_status();
     }
 
     public function check_username($username)

@@ -53,19 +53,10 @@ class User extends CI_Controller
     {
         $products = $this->konveksi_model->get_products_catalog()->result();
 
-        $categories = array();
-        foreach ($products as $product) {
-            $category = !empty($product->nama_kategori) ? $product->nama_kategori : 'Lainnya';
-            if (!in_array($category, $categories, TRUE)) {
-                $categories[] = $category;
-            }
-        }
-
         $data = array(
             'title' => 'Katalog Produk',
             'current_page' => 'katalog',
             'products' => $products,
-            'categories' => $categories,
             'is_logged_in_customer' => $this->is_customer_logged_in()
         );
 
@@ -267,7 +258,7 @@ class User extends CI_Controller
             'city' => 'Bekasi'
         );
 
-        $this->load->view('orders/vcetak_orders', $data);
+        $this->load->view('admin/orders/vcetak_orders', $data);
     }
 
     private function render($view, $data = array())
@@ -370,26 +361,30 @@ class User extends CI_Controller
             $validated[$field] = $result['value'];
         }
 
-        $product_category_id = $this->konveksi_model->get_reference_category_id('produk', 'id_produk', $validated['id_produk']);
-        $category_checks = array(
+        $product_checks = array(
             'id_varian' => array('varian_baju', 'id_varian', 'Varian baju'),
             'id_media_cetak' => array('media_cetak', 'id_media_cetak', 'Media cetak'),
-            'id_jenis_kain' => array('jenis_kain', 'id_jenis_kain', 'Jenis kain'),
-            'id_warna' => array('warna', 'id_warna', 'Warna')
+            'id_jenis_kain' => array('jenis_kain', 'id_jenis_kain', 'Jenis kain')
         );
 
-        foreach ($category_checks as $field => $config) {
-            if ($validated[$field] === NULL || $product_category_id === NULL) {
+        foreach ($product_checks as $field => $config) {
+            if ($validated[$field] === NULL) {
                 continue;
             }
 
             list($table, $primary_key, $label) = $config;
-            $reference_category_id = $this->konveksi_model->get_reference_category_id($table, $primary_key, $validated[$field]);
+            $reference_product_id = $this->konveksi_model->get_reference_parent_id($table, $primary_key, $validated[$field], 'id_produk');
 
-            if ($reference_category_id !== NULL && $reference_category_id !== $product_category_id) {
-                $this->session->set_flashdata('error', $label . ' tidak sesuai dengan kategori produk yang dipilih.');
+            if ($reference_product_id !== NULL && $reference_product_id !== $validated['id_produk']) {
+                $this->session->set_flashdata('error', $label . ' tidak sesuai dengan produk yang dipilih.');
                 redirect($redirect_url);
             }
+        }
+
+        $warna_kain_id = $this->konveksi_model->get_reference_parent_id('warna', 'id_warna', $validated['id_warna'], 'id_jenis_kain');
+        if ($warna_kain_id !== NULL && $warna_kain_id !== $validated['id_jenis_kain']) {
+            $this->session->set_flashdata('error', 'Warna tidak sesuai dengan jenis kain yang dipilih.');
+            redirect($redirect_url);
         }
 
         return $validated;

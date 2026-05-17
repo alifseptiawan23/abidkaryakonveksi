@@ -12170,14 +12170,10 @@ body.sb-nav-fixed.admin-portal-body a {
 }
 
 .admin-portal-body .brand-mark {
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 0.9rem;
-  display: grid;
-  place-items: center;
-  font-weight: 800;
-  background: linear-gradient(135deg, var(--admin-6), var(--admin-7));
-  color: var(--admin-1);
+  width: 4rem;
+  height: 4rem;
+  display: block;
+  object-fit: contain;
   flex-shrink: 0;
 }
 
@@ -12238,10 +12234,12 @@ body.sb-nav-fixed.admin-portal-body a {
   margin-left: 320px !important;
   padding-left: 0 !important;
   background: transparent;
-  width: calc(100% - 320px);
-  max-width: calc(100% - 320px);
+  width: auto;
+  max-width: none;
   top: auto !important;
   min-height: calc(100vh - var(--admin-topbar-height));
+  overflow-x: hidden;
+  box-sizing: border-box;
   z-index: 1;
 }
 
@@ -12353,7 +12351,8 @@ body.sb-nav-fixed.admin-portal-body a {
 
 .admin-portal-body #layoutSidenav_content > main {
   padding: 1.5rem;
-  min-height: calc(100vh - var(--admin-topbar-height) - 112px);
+  flex: 1 0 auto;
+  min-height: 0;
 }
 
 .admin-portal-body #layoutSidenav_content > main > .container-fluid {
@@ -12389,6 +12388,7 @@ body.sb-nav-fixed.admin-portal-body a {
 }
 
 .admin-portal-body .admin-footer {
+  margin-top: auto;
   padding: 1.5rem 0 1.75rem;
 }
 

@@ -9,12 +9,8 @@ class Konveksi_model extends CI_Model
     // ====================== PRODUK (GENERIC) ======================
     function lihat_data()
     {
-        $this->db->select('
-            produk.*,
-            kategori.nama_kategori
-        ');
+        $this->db->select('produk.*, produk.harga_produk AS harga');
         $this->db->from('produk');
-        $this->db->join('kategori', 'kategori.id_kategori = produk.id_kategori', 'left');
         return $this->db->get();
     }
     
@@ -59,6 +55,23 @@ class Konveksi_model extends CI_Model
         }
 
         return 'CUST-' . str_pad($angka_baru, 3, "0", STR_PAD_LEFT);
+    }
+
+    public function generate_kode_produk()
+    {
+        $this->db->select_max('kode_produk');
+        $this->db->like('kode_produk', 'PR');
+        $query = $this->db->get('produk');
+        $hasil = $query->row();
+
+        if (!empty($hasil->kode_produk)) {
+            $angka_terakhir = (int) preg_replace('/[^0-9]/', '', $hasil->kode_produk);
+            $angka_baru = $angka_terakhir + 1;
+        } else {
+            $angka_baru = 1;
+        }
+
+        return 'PR' . str_pad($angka_baru, 3, '0', STR_PAD_LEFT);
     }
 
     function lihat_customer()
@@ -224,35 +237,21 @@ class Konveksi_model extends CI_Model
 
     // ================== MASTER DATA ==================
 
-    public function lihat_kategori()
-    {
-        $this->db->order_by('nama_kategori', 'ASC');
-        return $this->db->get('kategori');
-    }
-
-    public function get_kategori_by_id($id_kategori)
-    {
-        return $this->db
-            ->where('id_kategori', (int) $id_kategori)
-            ->get('kategori')
-            ->row();
-    }
-
-    // Mengganti tabel bahan menjadi jenis_kain sesuai database
     public function lihat_jenis_kain()
     {
-        $this->db->select('jenis_kain.*, kategori.nama_kategori');
+        $this->db->select('jenis_kain.*, produk.nama_produk');
         $this->db->from('jenis_kain');
-        $this->db->join('kategori', 'kategori.id_kategori = jenis_kain.id_kategori', 'left');
+        $this->db->join('produk', 'produk.id_produk = jenis_kain.id_produk', 'left');
         $this->db->order_by('jenis_kain.nama_kain', 'ASC');
         return $this->db->get();
     }
 
     public function lihat_warna()
     {
-        $this->db->select('warna.*, kategori.nama_kategori');
+        $this->db->select('warna.*, jenis_kain.nama_kain, jenis_kain.id_produk, produk.nama_produk');
         $this->db->from('warna');
-        $this->db->join('kategori', 'kategori.id_kategori = warna.id_kategori', 'left');
+        $this->db->join('jenis_kain', 'jenis_kain.id_jenis_kain = warna.id_jenis_kain', 'left');
+        $this->db->join('produk', 'produk.id_produk = jenis_kain.id_produk', 'left');
         $this->db->order_by('warna.nama_warna', 'ASC');
         return $this->db->get();
     }
@@ -262,21 +261,20 @@ class Konveksi_model extends CI_Model
         return $this->db->get('ukuran');
     }
 
-    // Menambahkan tabel varian_baju sesuai database
     public function lihat_varian_baju()
     {
-        $this->db->select('varian_baju.*, kategori.nama_kategori');
+        $this->db->select('varian_baju.*, produk.nama_produk');
         $this->db->from('varian_baju');
-        $this->db->join('kategori', 'kategori.id_kategori = varian_baju.id_kategori', 'left');
+        $this->db->join('produk', 'produk.id_produk = varian_baju.id_produk', 'left');
         $this->db->order_by('varian_baju.nama_varian', 'ASC');
         return $this->db->get();
     }
 
     public function lihat_media_cetak()
     {
-        $this->db->select('media_cetak.*, kategori.nama_kategori');
+        $this->db->select('media_cetak.*, produk.nama_produk');
         $this->db->from('media_cetak');
-        $this->db->join('kategori', 'kategori.id_kategori = media_cetak.id_kategori', 'left');
+        $this->db->join('produk', 'produk.id_produk = media_cetak.id_produk', 'left');
         $this->db->order_by('media_cetak.nama_media_cetak', 'ASC');
         return $this->db->get();
     }
@@ -292,23 +290,23 @@ class Konveksi_model extends CI_Model
             ->count_all_results($table) > 0;
     }
 
-    public function get_reference_category_id($table, $primary_key, $id, $category_column = 'id_kategori')
+    public function get_reference_parent_id($table, $primary_key, $id, $parent_column)
     {
         if ($id === NULL || $id === '') {
             return NULL;
         }
 
         $row = $this->db
-            ->select($category_column)
+            ->select($parent_column)
             ->where($primary_key, (int) $id)
             ->get($table)
             ->row();
 
-        if (!$row || !isset($row->$category_column)) {
+        if (!$row || !isset($row->$parent_column)) {
             return NULL;
         }
 
-        return $row->$category_column !== NULL ? (int) $row->$category_column : NULL;
+        return $row->$parent_column !== NULL ? (int) $row->$parent_column : NULL;
     }
 
     public function get_products_catalog($limit = NULL)
@@ -317,14 +315,11 @@ class Konveksi_model extends CI_Model
             produk.id_produk,
             produk.kode_produk,
             produk.nama_produk,
-            produk.id_kategori,
             produk.deskripsi,
-            produk.harga,
-            produk.gambar,
-            kategori.nama_kategori
+            produk.harga_produk AS harga,
+            produk.gambar
         ');
         $this->db->from('produk');
-        $this->db->join('kategori', 'kategori.id_kategori = produk.id_kategori', 'left');
         $this->db->order_by('produk.created_at', 'DESC');
         $this->db->order_by('produk.id_produk', 'DESC');
 
@@ -340,9 +335,8 @@ class Konveksi_model extends CI_Model
         return $this->db
             ->select('
                 produk.*,
-                kategori.nama_kategori
+                produk.harga_produk AS harga
             ')
-            ->join('kategori', 'kategori.id_kategori = produk.id_kategori', 'left')
             ->where('id_produk', (int) $id_produk)
             ->get('produk')
             ->row();

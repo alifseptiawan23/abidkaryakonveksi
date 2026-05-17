@@ -3,12 +3,12 @@
             <footer class="customer-footer">
                 <div class="footer-brand">
                     <strong>PT. Abid Karya Konveksi</strong>
-                    <span>Portal customer untuk katalog, order, dan history pesanan.</span>
+                    <span>Portal ini membantu Anda melihat produk, mengirim pesanan, dan memeriksa riwayat order dengan lebih mudah.</span>
                 </div>
                 <div class="footer-links">
-                    <a href="<?php echo site_url('user/dashboard'); ?>">Tampilan Awal</a>
-                    <a href="<?php echo site_url('user/katalog'); ?>">Katalog</a>
-                    <a href="<?php echo site_url('user/history'); ?>">History</a>
+                    <a href="<?php echo site_url('user/dashboard'); ?>">Beranda</a>
+                    <a href="<?php echo site_url('user/katalog'); ?>">Lihat Produk</a>
+                    <a href="<?php echo site_url('user/history'); ?>">Riwayat Pesanan</a>
                 </div>
                 <div class="footer-social">
                     <a href="https://wa.me/62895428301018" target="_blank" rel="noopener" aria-label="WhatsApp">
