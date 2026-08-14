@@ -3,6 +3,9 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Orders extends MY_Admin_Controller
 {
+    /**
+     * Menyiapkan model yang dibutuhkan modul order admin.
+     */
     public function __construct()
     {
         parent::__construct();
@@ -10,8 +13,13 @@ class Orders extends MY_Admin_Controller
         $this->load->model('admin/Product_model', 'product_model');
         $this->load->model('admin/Customer_model', 'customer_model');
         $this->load->model('admin/Reference_model', 'reference_model');
+        $this->load->model('Payment_model', 'payment_model');
+        $this->load->helper('download');
     }
 
+    /**
+     * Menampilkan daftar seluruh order admin.
+     */
     public function index()
     {
         $this->render_admin('orders/vorders', array(
@@ -19,6 +27,9 @@ class Orders extends MY_Admin_Controller
         ));
     }
 
+    /**
+     * Menampilkan form tambah order dengan nomor transaksi otomatis.
+     */
     public function tambah()
     {
         $this->render_admin('orders/vtambah_orders', $this->form_data(array(
@@ -26,6 +37,9 @@ class Orders extends MY_Admin_Controller
         )));
     }
 
+    /**
+     * Memvalidasi dan menyimpan order baru yang dibuat dari halaman admin.
+     */
     public function simpan()
     {
         $no = trim($this->input->post('no_transaksi'));
@@ -45,11 +59,32 @@ class Orders extends MY_Admin_Controller
             redirect('dashboard_abidkonveksi/tambah_orders');
         }
 
+        if ($jumlah > $this->maximum_order_qty) {
+            $this->session->set_flashdata('error', 'Maksimal pesanan ' . $this->maximum_order_qty . ' pcs.');
+            redirect('dashboard_abidkonveksi/tambah_orders');
+        }
+
+        $harga_lain_lain = $this->get_non_negative_price_input('harga_lain_lain', 'dashboard_abidkonveksi/tambah_orders');
+        $keterangan_lain_lain = trim((string) $this->input->post('keterangan_lain_lain', TRUE));
+        $catatan_order = trim((string) $this->input->post('catatan_order', TRUE));
+        $price_components = $this->order_model->get_order_price_components(
+            $validated['id_produk'],
+            $validated['id_jenis_kain'],
+            $validated['id_media_cetak'],
+            $validated['id_varian'],
+            $validated['id_kombinasi_warna']
+        );
+        $price_totals = $this->order_model->calculate_order_price($price_components, $jumlah, $harga_lain_lain);
+
         $id_order = $this->order_model->insert(array(
             'no_transaksi' => strtoupper($no),
             'tanggal' => $this->input->post('tanggal'),
             'id_customer' => $this->input->post('id_customer'),
-            'status' => $this->input->post('status'),
+            'status' => 'Menunggu Konfirmasi',
+            'requires_confirmation' => 1,
+            'total_qty' => $jumlah,
+            'total_harga' => $price_totals['subtotal'],
+            'catatan_order' => $catatan_order,
             'created_at' => date('Y-m-d H:i:s')
         ));
 
@@ -64,10 +99,20 @@ class Orders extends MY_Admin_Controller
             'id_order' => $id_order,
             'id_produk' => $validated['id_produk'],
             'id_varian' => $validated['id_varian'],
+            'id_kombinasi_warna' => $validated['id_kombinasi_warna'],
             'id_media_cetak' => $validated['id_media_cetak'],
             'id_jenis_kain' => $validated['id_jenis_kain'],
             'id_warna' => $validated['id_warna'],
-            'jumlah' => $jumlah
+            'jumlah' => $jumlah,
+            'harga_produk' => $price_components['harga_produk'],
+            'harga_jenis_kain' => $price_components['harga_jenis_kain'],
+            'harga_media_cetak' => $price_components['harga_media_cetak'],
+            'harga_varian' => $price_components['harga_varian'],
+            'harga_kombinasi_warna' => $price_components['harga_kombinasi_warna'],
+            'harga_lain_lain' => $harga_lain_lain,
+            'keterangan_lain_lain' => $keterangan_lain_lain,
+            'harga_satuan' => $price_totals['harga_satuan'],
+            'subtotal' => $price_totals['subtotal']
         );
 
         if (is_array($upload_result) && isset($upload_result['file_name'])) {
@@ -92,6 +137,9 @@ class Orders extends MY_Admin_Controller
         redirect('dashboard_abidkonveksi/lihat_orders');
     }
 
+    /**
+     * Menampilkan form edit order berdasarkan ID order.
+     */
     public function edit($id)
     {
         $this->render_admin('orders/veditorders', $this->form_data(array(
@@ -99,17 +147,24 @@ class Orders extends MY_Admin_Controller
         )));
     }
 
+    /**
+     * Memvalidasi dan menyimpan perubahan order beserta detail ukurannya.
+     */
     public function update()
     {
         $id = (int) $this->input->post('id');
         $id_detail = $this->input->post('id_detail');
+        $order = $this->order_model->find_order($id);
 
-        $this->order_model->update($id, array(
-            'no_transaksi' => strtoupper($this->input->post('no_transaksi')),
-            'tanggal' => $this->input->post('tanggal'),
-            'id_customer' => $this->input->post('id_customer'),
-            'status' => $this->input->post('status')
-        ));
+        if (!$order) {
+            show_404();
+        }
+
+        // Price and specifications become immutable after admin confirms the bill.
+        if (!empty($order->price_locked_at) || $order->payment_status !== 'unpaid') {
+            $this->session->set_flashdata('error', 'Pesanan sudah dikunci untuk pembayaran dan tidak dapat diedit.');
+            redirect('dashboard_abidkonveksi/lihat_orders');
+        }
 
         $validated = $this->validate_detail_references('dashboard_abidkonveksi/edit_orders/' . $id);
         $size_inputs = $this->get_size_inputs();
@@ -120,13 +175,49 @@ class Orders extends MY_Admin_Controller
             redirect('dashboard_abidkonveksi/edit_orders/' . $id);
         }
 
+        if ($jumlah > $this->maximum_order_qty) {
+            $this->session->set_flashdata('error', 'Maksimal pesanan ' . $this->maximum_order_qty . ' pcs.');
+            redirect('dashboard_abidkonveksi/edit_orders/' . $id);
+        }
+
+        $harga_lain_lain = $this->get_non_negative_price_input('harga_lain_lain', 'dashboard_abidkonveksi/edit_orders/' . $id);
+        $keterangan_lain_lain = trim((string) $this->input->post('keterangan_lain_lain', TRUE));
+        $catatan_order = trim((string) $this->input->post('catatan_order', TRUE));
+        $price_components = $this->order_model->get_order_price_components(
+            $validated['id_produk'],
+            $validated['id_jenis_kain'],
+            $validated['id_media_cetak'],
+            $validated['id_varian'],
+            $validated['id_kombinasi_warna']
+        );
+        $price_totals = $this->order_model->calculate_order_price($price_components, $jumlah, $harga_lain_lain);
+
+        $this->order_model->update($id, array(
+            'no_transaksi' => strtoupper($this->input->post('no_transaksi')),
+            'tanggal' => $this->input->post('tanggal'),
+            'id_customer' => $this->input->post('id_customer'),
+            'total_qty' => $jumlah,
+            'total_harga' => $price_totals['subtotal'],
+            'catatan_order' => $catatan_order
+        ));
+
         $data_detail = array(
             'id_produk' => $validated['id_produk'],
             'id_varian' => $validated['id_varian'],
+            'id_kombinasi_warna' => $validated['id_kombinasi_warna'],
             'id_media_cetak' => $validated['id_media_cetak'],
             'id_jenis_kain' => $validated['id_jenis_kain'],
             'id_warna' => $validated['id_warna'],
-            'jumlah' => $jumlah
+            'jumlah' => $jumlah,
+            'harga_produk' => $price_components['harga_produk'],
+            'harga_jenis_kain' => $price_components['harga_jenis_kain'],
+            'harga_media_cetak' => $price_components['harga_media_cetak'],
+            'harga_varian' => $price_components['harga_varian'],
+            'harga_kombinasi_warna' => $price_components['harga_kombinasi_warna'],
+            'harga_lain_lain' => $harga_lain_lain,
+            'keterangan_lain_lain' => $keterangan_lain_lain,
+            'harga_satuan' => $price_totals['harga_satuan'],
+            'subtotal' => $price_totals['subtotal']
         );
 
         $existing_detail = $id_detail ? $this->order_model->find_detail($id_detail) : NULL;
@@ -159,8 +250,75 @@ class Orders extends MY_Admin_Controller
         redirect('dashboard_abidkonveksi/lihat_orders');
     }
 
+    /**
+     * Memperbarui status order melalui AJAX dengan alur status yang dibatasi.
+     */
+    public function update_status()
+    {
+        $id = (int) $this->input->post('id');
+        $new_status = trim((string) $this->input->post('status'));
+        $order = $this->order_model->find_order($id);
+
+        $this->output->set_content_type('application/json');
+
+        if (!$order) {
+            return $this->output->set_output(json_encode(array(
+                'success' => FALSE,
+                'message' => 'Order tidak ditemukan.'
+            )));
+        }
+
+        $transition_error = $this->get_status_transition_error($order, $new_status);
+        if ($transition_error !== '') {
+            return $this->output->set_output(json_encode(array(
+                'success' => FALSE,
+                'message' => $transition_error
+            )));
+        }
+
+        $update_data = array('status' => $new_status);
+
+        // Confirming the quote freezes the amount used by DP and final payment.
+        if ($order->status === 'Menunggu Konfirmasi' && $new_status === 'Menunggu DP') {
+            $update_data['price_locked_at'] = date('Y-m-d H:i:s');
+            $update_data['payment_status'] = 'unpaid';
+        }
+
+        if ($new_status === 'Batal') {
+            $update_data['payment_status'] = 'cancelled';
+        }
+
+        if (!$this->order_model->update($id, $update_data)) {
+            return $this->output->set_output(json_encode(array(
+                'success' => FALSE,
+                'message' => 'Status belum berhasil diperbarui.'
+            )));
+        }
+
+        return $this->output->set_output(json_encode(array(
+            'success' => TRUE,
+            'message' => 'Status order sudah diperbarui.',
+            'status' => $new_status,
+            'payment_status' => isset($update_data['payment_status'])
+                ? $update_data['payment_status']
+                : $order->payment_status
+        )));
+    }
+
+    /**
+     * Menghapus order dan file desain yang terkait jika tersedia.
+     */
     public function hapus($id)
     {
+        $this->require_post_request();
+
+        // Payment rows are financial audit data and must never disappear with
+        // a normal delete action. Cancel the order through status instead.
+        if ($this->payment_model->has_payment_records((int) $id)) {
+            $this->session->set_flashdata('error', 'Order memiliki riwayat pembayaran dan tidak boleh dihapus. Gunakan status Batal sesuai prosedur refund.');
+            redirect('dashboard_abidkonveksi/lihat_orders');
+        }
+
         foreach ($this->order_model->details($id)->result() as $detail) {
             if (!empty($detail->gambar) && file_exists('./assets/uploads/' . $detail->gambar)) {
                 unlink('./assets/uploads/' . $detail->gambar);
@@ -172,6 +330,9 @@ class Orders extends MY_Admin_Controller
         redirect('dashboard_abidkonveksi/lihat_orders');
     }
 
+    /**
+     * Menampilkan invoice atau struk order admin untuk cetak langsung.
+     */
     public function cetak($id)
     {
         $invoice = $this->order_model->invoice($id)->row();
@@ -179,27 +340,70 @@ class Orders extends MY_Admin_Controller
             show_404();
         }
 
-        $this->load->view('admin/orders/vcetak_orders', array(
-            'invoice' => $invoice,
-            'size_breakdown' => $this->build_size_breakdown($invoice),
-            'keterangan' => $this->invoice_keterangan($invoice),
-            'company' => $this->company_profile()
+        $this->load->view('customer/partials/receipt_preview', array(
+            'receipt_orders' => array($invoice),
+            'receipt_direct' => TRUE
         ));
     }
 
+    public function download_desain($id_detail)
+    {
+        $detail = $this->order_model->find_detail($id_detail);
+
+        if (!$detail || empty($detail->gambar)) {
+            show_404();
+        }
+
+        $file_name = basename($detail->gambar);
+        $file_path = FCPATH . 'assets/uploads/' . $file_name;
+
+        if (!is_file($file_path)) {
+            show_404();
+        }
+
+        force_download($file_name, file_get_contents($file_path));
+    }
+
+    /**
+     * Mengumpulkan data master yang dibutuhkan form tambah/edit order.
+     */
     private function form_data($extra = array())
     {
         return array_merge(array(
             'customer' => $this->customer_model->all()->result(),
             'produk' => $this->product_model->catalog()->result(),
             'varian' => $this->reference_model->varian_baju()->result(),
+            'kombinasi_warna' => $this->reference_model->kombinasi_warna()->result(),
             'media_cetak' => $this->reference_model->media_cetak()->result(),
             'jenis_kain' => $this->reference_model->jenis_kain()->result(),
             'warna' => $this->reference_model->warna()->result(),
-            'size_fields' => $this->size_fields
+            'size_fields' => $this->size_fields,
+            'minimum_order_qty' => $this->minimum_order_qty,
+            'maximum_order_qty' => $this->maximum_order_qty
         ), $extra);
     }
 
+    private function get_non_negative_price_input($field, $redirect_url)
+    {
+        $raw_value = trim((string) $this->input->post($field, TRUE));
+
+        if ($raw_value === '') {
+            return 0;
+        }
+
+        $normalized = str_replace(array('.', ','), array('', '.'), $raw_value);
+
+        if (!is_numeric($normalized) || (float) $normalized < 0) {
+            $this->session->set_flashdata('error', 'Harga lain-lain harus berupa angka valid dan tidak boleh negatif.');
+            redirect($redirect_url);
+        }
+
+        return (float) $normalized;
+    }
+
+    /**
+     * Memastikan satu nilai referensi master data valid dan tersedia.
+     */
     private function validate_order_reference($value, $table, $primary_key, $label, $required = FALSE)
     {
         $value = trim((string) $value);
@@ -220,11 +424,15 @@ class Orders extends MY_Admin_Controller
         return array('valid' => TRUE, 'value' => $normalized_value, 'message' => NULL);
     }
 
+    /**
+     * Memvalidasi seluruh pilihan detail order dan relasinya terhadap produk.
+     */
     private function validate_detail_references($redirect_url)
     {
         $references = array(
             'id_produk' => array('produk', 'id_produk', 'Produk', TRUE),
             'id_varian' => array('varian_baju', 'id_varian', 'Varian', FALSE),
+            'id_kombinasi_warna' => array('kombinasi_warna', 'id_kombinasi_warna', 'Kombinasi warna', FALSE),
             'id_media_cetak' => array('media_cetak', 'id_media_cetak', 'Media cetak', FALSE),
             'id_jenis_kain' => array('jenis_kain', 'id_jenis_kain', 'Jenis kain', TRUE),
             'id_warna' => array('warna', 'id_warna', 'Warna', TRUE)
@@ -241,23 +449,26 @@ class Orders extends MY_Admin_Controller
             $validated[$field] = $result['value'];
         }
 
-        foreach (array('id_varian' => 'Varian', 'id_media_cetak' => 'Media cetak', 'id_jenis_kain' => 'Jenis kain') as $field => $label) {
+        $product_checks = array(
+            'id_varian' => array('produk_varian_baju', 'id_varian', 'Varian'),
+            'id_kombinasi_warna' => array('produk_kombinasi_warna', 'id_kombinasi_warna', 'Kombinasi warna'),
+            'id_media_cetak' => array('produk_media_cetak', 'id_media_cetak', 'Media cetak'),
+            'id_jenis_kain' => array('produk_jenis_kain', 'id_jenis_kain', 'Jenis kain')
+        );
+
+        foreach ($product_checks as $field => $config) {
             if ($validated[$field] === NULL) {
                 continue;
             }
 
-            $table = $field === 'id_jenis_kain' ? 'jenis_kain' : ($field === 'id_varian' ? 'varian_baju' : 'media_cetak');
-            $primary_key = $field === 'id_jenis_kain' ? 'id_jenis_kain' : ($field === 'id_varian' ? 'id_varian' : 'id_media_cetak');
-            $reference_product_id = $this->reference_model->parent_id($table, $primary_key, $validated[$field], 'id_produk');
-
-            if ($reference_product_id !== NULL && $reference_product_id !== $validated['id_produk']) {
+            list($relation_table, $relation_column, $label) = $config;
+            if (!$this->reference_model->is_related_to_product($relation_table, $relation_column, $validated[$field], $validated['id_produk'])) {
                 $this->session->set_flashdata('error', $label . ' tidak sesuai dengan produk yang dipilih.');
                 redirect($redirect_url);
             }
         }
 
-        $warna_kain_id = $this->reference_model->parent_id('warna', 'id_warna', $validated['id_warna'], 'id_jenis_kain');
-        if ($warna_kain_id !== NULL && $warna_kain_id !== $validated['id_jenis_kain']) {
+        if (!$this->reference_model->is_warna_related_to_jenis_kain($validated['id_warna'], $validated['id_jenis_kain'])) {
             $this->session->set_flashdata('error', 'Warna tidak sesuai dengan jenis kain yang dipilih.');
             redirect($redirect_url);
         }
@@ -265,6 +476,9 @@ class Orders extends MY_Admin_Controller
         return $validated;
     }
 
+    /**
+     * Mengunggah file desain order admin ke folder upload.
+     */
     private function upload_order_design($field_name = 'gambar')
     {
         if (empty($_FILES[$field_name]['name'])) {
@@ -275,6 +489,7 @@ class Orders extends MY_Admin_Controller
         $config['allowed_types'] = 'jpg|jpeg|png|webp';
         $config['max_size'] = 10240;
         $config['file_name'] = 'order_design_' . time();
+        $config['file_ext_tolower'] = TRUE;
 
         $this->load->library('upload', $config);
 
@@ -286,35 +501,60 @@ class Orders extends MY_Admin_Controller
         return array('file_name' => $file['file_name']);
     }
 
-    private function invoice_keterangan($invoice)
+    /**
+     * Memastikan perubahan status order hanya maju sesuai alur yang diizinkan.
+     */
+    private function get_status_transition_error($order, $new_status)
     {
-        $keterangan = array();
-        if (!empty($invoice->nama_varian)) {
-            $keterangan[] = 'Varian: ' . $invoice->nama_varian;
+        $flow = array(
+            'Menunggu Konfirmasi',
+            'Menunggu DP',
+            'Proses',
+            'Pelunasan',
+            'Selesai'
+        );
+
+        $current_status = $order->status;
+
+        if ($current_status === $new_status) {
+            return '';
         }
-        if (!empty($invoice->nama_warna)) {
-            $keterangan[] = 'Warna: ' . $invoice->nama_warna;
+
+        if ($current_status === 'Selesai' || $current_status === 'Batal') {
+            return 'Order yang selesai atau dibatalkan tidak dapat diubah lagi.';
         }
-        if (!empty($invoice->nama_media_cetak)) {
-            $keterangan[] = 'Media Cetak: ' . $invoice->nama_media_cetak;
+
+        if ($new_status === 'Batal') {
+            if ($this->payment_model->has_payment_records($order->id)) {
+                return 'Order yang memiliki transaksi pembayaran tidak dapat langsung dibatalkan. Selesaikan proses refund terlebih dahulu.';
+            }
+            return '';
         }
-        return $keterangan;
+
+        $current_index = array_search($current_status, $flow, TRUE);
+        $new_index = array_search($new_status, $flow, TRUE);
+
+        if ($current_index === FALSE || $new_index === FALSE) {
+            return 'Status order tidak dikenali.';
+        }
+
+        if ($new_index !== $current_index + 1) {
+            return 'Status hanya bisa maju satu tahap dan tidak bisa kembali.';
+        }
+
+        if ($new_status === 'Proses' && $order->payment_status !== 'dp_paid') {
+            return 'Status Proses hanya ditetapkan otomatis setelah DP terverifikasi oleh Midtrans.';
+        }
+
+        if ($new_status === 'Pelunasan' && $order->payment_status !== 'dp_paid') {
+            return 'Pelunasan hanya dapat dimulai setelah DP lunas.';
+        }
+
+        if ($new_status === 'Selesai' && $order->payment_status !== 'paid') {
+            return 'Pesanan hanya dapat diselesaikan setelah pelunasan terverifikasi.';
+        }
+
+        return '';
     }
 
-    private function company_profile()
-    {
-        return array(
-            'name' => 'KONVEKSI SERAGAM SABLON & BORDIR',
-            'brand' => 'ABIDKARYA',
-            'address_1' => 'Perum Mutiara Gading Timur Jl. Kenari Raya Blok Q2 No.5',
-            'address_2' => 'Kel/Kec. Mustikajaya Kota Bekasi',
-            'phone' => 'Tlp/Wa. 0812 5600 3737',
-            'payment_title' => 'Cara Pembayaran',
-            'payment_method' => 'Cash / Transfer',
-            'bank_name' => 'BANK BCA Cabang Grand Wisata',
-            'bank_account' => '728 513 8060',
-            'bank_holder' => 'MOCHAMAD TAUFIK SANTIADI',
-            'city' => 'Bekasi'
-        );
-    }
 }

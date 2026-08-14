@@ -73,24 +73,47 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 $active_group = 'default';
 $query_builder = TRUE;
 
+$db_host = trim((string) getenv('DB_HOST'));
+$db_user = trim((string) getenv('DB_USERNAME'));
+$db_name = trim((string) getenv('DB_DATABASE'));
+$db_port = trim((string) getenv('DB_PORT'));
+$db_password = getenv('DB_PASSWORD');
+
+// Safe defaults for each runtime. Set DB_PASSWORD on the hosting server;
+// never store the real production password in this repository.
+$production_database = ENVIRONMENT === 'production';
+$hosting_settings = array();
+if ($production_database && is_file(APPPATH . 'config/hosting.php')) {
+	$loaded_hosting_settings = include APPPATH . 'config/hosting.php';
+	$hosting_settings = is_array($loaded_hosting_settings) ? $loaded_hosting_settings : array();
+}
+$hosting_database = isset($hosting_settings['database']) && is_array($hosting_settings['database'])
+	? $hosting_settings['database']
+	: array();
+
+$hosting_db_password = isset($hosting_database['password']) ? (string) $hosting_database['password'] : '';
+$default_db_user = $production_database ? 'u798503834_abidkarya' : 'root';
+$default_db_name = $production_database ? 'u798503834_abidkarya' : 'abid_konveksi';
+
 $db['default'] = array(
 	'dsn'	=> '',
-	'hostname' => 'localhost',
-	'username' => 'root',
-	'password' => '',
-	'database' => 'abid_konveksi',
+	'hostname' => $db_host !== '' ? $db_host : (isset($hosting_database['hostname']) ? $hosting_database['hostname'] : 'localhost'),
+	'username' => $db_user !== '' ? $db_user : (isset($hosting_database['username']) ? $hosting_database['username'] : $default_db_user),
+	'password' => $db_password !== FALSE ? $db_password : $hosting_db_password,
+	'database' => $db_name !== '' ? $db_name : (isset($hosting_database['database']) ? $hosting_database['database'] : $default_db_name),
+	'port' => $db_port !== '' ? (int) $db_port : 3306,
 	'dbdriver' => 'mysqli',
 	'dbprefix' => '',
 	'pconnect' => FALSE,
 	'db_debug' => (ENVIRONMENT !== 'production'),
 	'cache_on' => FALSE,
 	'cachedir' => '',
-	'char_set' => 'utf8',
-	'dbcollat' => 'utf8_general_ci',
+	'char_set' => 'utf8mb4',
+	'dbcollat' => 'utf8mb4_unicode_ci',
 	'swap_pre' => '',
 	'encrypt' => FALSE,
 	'compress' => FALSE,
 	'stricton' => FALSE,
 	'failover' => array(),
-	'save_queries' => TRUE
+	'save_queries' => (ENVIRONMENT !== 'production')
 );

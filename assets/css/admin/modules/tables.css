@@ -1,0 +1,62 @@
+﻿.admin-portal-body .dataTables_wrapper .dataTables_filter input,
+.admin-portal-body .dataTables_wrapper .dataTables_length select {
+  border-radius: 999px;
+  border: 1px solid rgba(0, 29, 57, 0.12);
+  padding: 0.45rem 0.8rem;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.admin-portal-body .table thead th,
+.admin-portal-body .dataTable-table thead th,
+.admin-portal-body .datatable-table thead th {
+  color: var(--admin-2);
+}
+
+.admin-portal-body .table-hover > tbody > tr:hover > * {
+  background: rgba(123, 189, 232, 0.12);
+  color: var(--admin-1);
+}
+
+.admin-portal-body .admin-list-card {
+  margin-top: 0.6rem;
+}
+
+.admin-portal-body .admin-list-card .card-header {
+  padding: 1.15rem 1.35rem 0.8rem;
+}
+
+.admin-portal-body .admin-list-card .card-body {
+  padding: 1.15rem 1.35rem 1.35rem;
+}
+
+.admin-portal-body .admin-list-card .admin-list-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.admin-portal-body .admin-list-card .admin-list-toolbar .btn {
+  border-radius: 999px;
+  padding-inline: 1rem;
+}
+
+.admin-portal-body .admin-list-card .table-responsive {
+  margin-top: 0.35rem;
+  overflow-x: auto;
+}
+
+.admin-portal-body .admin-list-card table.dataTable {
+  margin-top: 0.35rem !important;
+}
+
+.admin-portal-body .admin-list-card .dataTables_wrapper .dataTables_length,
+.admin-portal-body .admin-list-card .dataTables_wrapper .dataTables_filter {
+  margin-bottom: 1rem;
+}
+
+.admin-portal-body .admin-list-card .dataTables_wrapper .dataTables_info,
+.admin-portal-body .admin-list-card .dataTables_wrapper .dataTables_paginate {
+  margin-top: 1rem;
+}

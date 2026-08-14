@@ -11,6 +11,7 @@
             <div class="card-body">
                 <?php foreach($media_cetak as $mc) { ?>
                 <form action="<?php echo site_url('dashboard_abidkonveksi/update_media_cetak')?>" method="post">
+                    <?php echo form_hidden($this->security->get_csrf_token_name(), $this->security->get_csrf_hash()); ?>
                     <input type="hidden" name="id_media_cetak" value="<?php echo $mc->id_media_cetak ?>">
 
                     <div class="form-group mb-3">
@@ -19,16 +20,8 @@
                     </div>
 
                     <div class="form-group mb-3">
-                        <label>Produk</label>
-                        <select class="form-control" name="id_produk">
-                            <option value="">Semua Produk</option>
-                            <?php foreach ($produk as $p): ?>
-                                <option value="<?php echo $p->id_produk; ?>" <?php echo (isset($mc->id_produk) && $mc->id_produk == $p->id_produk) ? 'selected' : ''; ?>>
-                                    <?php echo $p->nama_produk; ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                        <small class="text-muted">Pilih "Semua Produk" jika media cetak ini bisa dipakai untuk semua produk.</small>
+                        <label>Harga Media Cetak</label>
+                        <input type="number" class="form-control" name="harga_media_cetak" value="<?php echo isset($mc->harga_media_cetak) ? $mc->harga_media_cetak : ''; ?>" min="0">
                     </div>
 
                     <div class="form-group mt-4">

@@ -15,7 +15,6 @@
                   <th>No</th>
                   <th>Nama Warna</th>
                   <th>Preview</th>
-                  <th>Jenis Kain</th>
                   <th>Aksi</th>
                 </tr>
               </thead>
@@ -26,24 +25,22 @@
                 ?>
                 <tr>
                   <td><?php echo $no++ ?></td>
-                  <td><?php echo $w->nama_warna ?></td>
+                  <td><?php echo htmlspecialchars($w->nama_warna, ENT_QUOTES, 'UTF-8'); ?></td>
                   <td>
                     <div style="display:flex; align-items:center; gap:10px;">
                       <span style="display:inline-block; width:28px; height:28px; border-radius:50%; border:1px solid #cbd5e1; background-color:<?php echo !empty($w->hex_color) ? htmlspecialchars($w->hex_color, ENT_QUOTES, 'UTF-8') : '#d1d5db'; ?>;"></span>
                       <span><?php echo !empty($w->hex_color) ? htmlspecialchars($w->hex_color, ENT_QUOTES, 'UTF-8') : '-'; ?></span>
                     </div>
                   </td>
-                  <td><?php echo !empty($w->nama_kain) ? $w->nama_kain : 'Semua Jenis Kain'; ?></td>
                   <td>
                     <a href="<?php echo site_url('dashboard_abidkonveksi/edit_warna/'.$w->id_warna) ?>" 
                        class="btn btn-warning btn-sm">
                        <i class="fas fa-pencil-alt"></i>
                     </a> 
-                    <a href="<?php echo site_url('dashboard_abidkonveksi/hapus_warna/'.$w->id_warna) ?>" 
-                       class="btn btn-danger btn-sm"
-                       onclick="return confirm('Yakin ingin menghapus data ini?')">
-                       <i class="fas fa-trash"></i>
-                    </a>
+                    <form action="<?php echo site_url('dashboard_abidkonveksi/hapus_warna/'.$w->id_warna) ?>" method="post" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus data ini?')">
+                      <?php echo form_hidden($this->security->get_csrf_token_name(), $this->security->get_csrf_hash()); ?>
+                      <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+                    </form>
                   </td>
                 </tr>
                 <?php } ?>

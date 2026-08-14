@@ -23,12 +23,19 @@ class Customers extends MY_Admin_Controller
 
     public function simpan()
     {
+        $password = (string) $this->input->post('password');
+        if (strlen($password) < 8) {
+            $this->session->set_flashdata('error', 'Password customer minimal 8 karakter.');
+            redirect('dashboard_abidkonveksi/tambah_customer');
+        }
+
         $kode_baru = $this->customer_model->generate_code();
         $simpan = $this->customer_model->insert(array(
             'kode_customer' => $kode_baru,
             'nama_customer' => $this->input->post('nama_customer'),
             'alamat' => $this->input->post('alamat'),
-            'no_hp' => $this->input->post('no_hp')
+            'no_hp' => $this->input->post('no_hp'),
+            'password' => $password
         ));
 
         $this->session->set_flashdata(
@@ -59,6 +66,8 @@ class Customers extends MY_Admin_Controller
 
     public function hapus($id)
     {
+        $this->require_post_request();
+
         $this->customer_model->delete($id);
         $this->session->set_flashdata('success', 'Data customer sudah dihapus.');
         redirect('dashboard_abidkonveksi/lihat_customer');

@@ -9,6 +9,8 @@ $is_jenis_kain = in_array($segment2, array('tambah_jenis_kain', 'lihat_jenis_kai
 $is_warna = in_array($segment2, array('tambah_warna', 'lihat_warna', 'edit_warna', 'update_warna', 'simpan_warna', 'hapus_warna'));
 $is_varian = in_array($segment2, array('tambah_varian_baju', 'lihat_varian_baju', 'edit_varian_baju', 'update_varian_baju', 'simpan_varian_baju', 'hapus_varian_baju'));
 $is_media = in_array($segment2, array('tambah_media_cetak', 'lihat_media_cetak', 'edit_media_cetak', 'update_media_cetak', 'simpan_media_cetak', 'hapus_media_cetak'));
+$is_kombinasi_warna = in_array($segment2, array('tambah_kombinasi_warna', 'lihat_kombinasi_warna', 'edit_kombinasi_warna', 'update_kombinasi_warna', 'simpan_kombinasi_warna', 'hapus_kombinasi_warna'));
+$is_report = in_array($segment2, array('report', 'cetak_report'));
 $is_dashboard = empty($segment2) || $segment2 === 'index';
 ?>
 <div id="layoutSidenav">
@@ -41,6 +43,10 @@ $is_dashboard = empty($segment2) || $segment2 === 'index';
                                 <i class="fas fa-bag-shopping"></i>
                                 <span>Orders</span>
                             </a>
+                            <a class="sidebar-link <?php echo $is_report ? 'is-active' : ''; ?>" href="<?php echo site_url('dashboard_abidkonveksi/report'); ?>">
+                                <i class="fas fa-chart-line"></i>
+                                <span>Report</span>
+                            </a>
                         </div>
 
                         <div class="admin-nav-group">
@@ -56,6 +62,10 @@ $is_dashboard = empty($segment2) || $segment2 === 'index';
                             <a class="sidebar-link <?php echo $is_varian ? 'is-active' : ''; ?>" href="<?php echo site_url('dashboard_abidkonveksi/lihat_varian_baju'); ?>">
                                 <i class="fas fa-shirt"></i>
                                 <span>Varian Baju</span>
+                            </a>
+                            <a class="sidebar-link <?php echo $is_kombinasi_warna ? 'is-active' : ''; ?>" href="<?php echo site_url('dashboard_abidkonveksi/lihat_kombinasi_warna'); ?>">
+                                <i class="fas fa-fill-drip"></i>
+                                <span>Kombinasi Warna</span>
                             </a>
                             <a class="sidebar-link <?php echo $is_media ? 'is-active' : ''; ?>" href="<?php echo site_url('dashboard_abidkonveksi/lihat_media_cetak'); ?>">
                                 <i class="fas fa-print"></i>

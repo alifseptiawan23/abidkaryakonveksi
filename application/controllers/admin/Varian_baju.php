@@ -7,7 +7,6 @@ class Varian_baju extends MY_Admin_Controller
     {
         parent::__construct();
         $this->load->model('admin/Reference_model', 'reference_model');
-        $this->load->model('admin/Product_model', 'product_model');
         $this->load->model('admin/Master_model', 'master_model');
     }
 
@@ -18,14 +17,13 @@ class Varian_baju extends MY_Admin_Controller
 
     public function tambah()
     {
-        $this->render_admin('varian/vtambah_varian_baju', array('produk' => $this->product_model->catalog()->result()));
+        $this->render_admin('varian/vtambah_varian_baju');
     }
 
     public function simpan()
     {
         $this->master_model->insert('varian_baju', array(
             'nama_varian' => $this->input->post('nama_varian'),
-            'id_produk' => $this->input->post('id_produk') !== '' ? $this->input->post('id_produk') : NULL,
             'harga_varian' => $this->input->post('harga_varian') !== '' ? $this->input->post('harga_varian') : NULL
         ));
         $this->session->set_flashdata('success', 'Varian baju sudah ditambahkan.');
@@ -35,8 +33,7 @@ class Varian_baju extends MY_Admin_Controller
     public function edit($id)
     {
         $this->render_admin('varian/vedit_varian_baju', array(
-            'varian' => $this->master_model->find('varian_baju', array('id_varian' => (int) $id))->result(),
-            'produk' => $this->product_model->catalog()->result()
+            'varian' => $this->master_model->find('varian_baju', array('id_varian' => (int) $id))->result()
         ));
     }
 
@@ -44,7 +41,6 @@ class Varian_baju extends MY_Admin_Controller
     {
         $this->master_model->update('varian_baju', array('id_varian' => $this->input->post('id_varian')), array(
             'nama_varian' => $this->input->post('nama_varian'),
-            'id_produk' => $this->input->post('id_produk') !== '' ? $this->input->post('id_produk') : NULL,
             'harga_varian' => $this->input->post('harga_varian') !== '' ? $this->input->post('harga_varian') : NULL
         ));
         $this->session->set_flashdata('success', 'Varian baju sudah diperbarui.');
@@ -53,6 +49,8 @@ class Varian_baju extends MY_Admin_Controller
 
     public function hapus($id)
     {
+        $this->require_post_request();
+
         $this->master_model->delete('varian_baju', array('id_varian' => (int) $id));
         $this->session->set_flashdata('success', 'Varian baju sudah dihapus.');
         redirect('dashboard_abidkonveksi/lihat_varian_baju');

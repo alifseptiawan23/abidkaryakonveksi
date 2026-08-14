@@ -17,6 +17,10 @@
                   <th>Nama Produk</th>
                   <th>Deskripsi</th>
                   <th>Harga</th>
+                  <th>Jenis Kain</th>
+                  <th>Media Cetak</th>
+                  <th>Varian Baju</th>
+                  <th>Kombinasi Warna</th>
                   <th>Gambar</th>
                   <th>Aksi</th>
                 </tr>
@@ -28,12 +32,16 @@
                 ?>
                 <tr>
                   <td><?php echo $no++ ?></td>
-                  <td><?php echo $p->kode_produk ?></td>
-                  <td><?php echo $p->nama_produk ?></td>
-                  <td><?php echo $p->deskripsi ?></td>
+                  <td><?php echo htmlspecialchars($p->kode_produk, ENT_QUOTES, 'UTF-8'); ?></td>
+                  <td><?php echo htmlspecialchars($p->nama_produk, ENT_QUOTES, 'UTF-8'); ?></td>
+                  <td><?php echo htmlspecialchars($p->deskripsi, ENT_QUOTES, 'UTF-8'); ?></td>
                   <td><?php echo "Rp. " . number_format($p->harga, 0, ',', '.'); ?></td>
+                  <td><?php echo !empty($p->jenis_kain) ? htmlspecialchars($p->jenis_kain, ENT_QUOTES, 'UTF-8') : '-'; ?></td>
+                  <td><?php echo !empty($p->media_cetak) ? htmlspecialchars($p->media_cetak, ENT_QUOTES, 'UTF-8') : '-'; ?></td>
+                  <td><?php echo !empty($p->varian_baju) ? htmlspecialchars($p->varian_baju, ENT_QUOTES, 'UTF-8') : '-'; ?></td>
+                  <td><?php echo !empty($p->kombinasi_warna) ? htmlspecialchars($p->kombinasi_warna, ENT_QUOTES, 'UTF-8') : '-'; ?></td>
                   <td>
-                    <img src="<?php echo base_url('/assets/uploads/'.$p->gambar) ?>" 
+                    <img src="<?php echo base_url('assets/uploads/' . rawurlencode(basename($p->gambar))) ?>"
                          width="100" height="70" class="img-thumbnail">
                   </td>
                   <td>
@@ -41,11 +49,10 @@
                        class="btn btn-warning btn-sm" title="Edit Produk">
                        <i class="fas fa-pencil-alt"></i>
                     </a> 
-                    <a href="<?php echo site_url('dashboard_abidkonveksi/hapus_produk/'.$p->id_produk) ?>" 
-                       class="btn btn-danger btn-sm" title="Hapus Produk"
-                       onclick="return confirm('Yakin ingin menghapus produk ini?')">
-                       <i class="fas fa-trash"></i>
-                    </a>
+                    <form action="<?php echo site_url('dashboard_abidkonveksi/hapus_produk/'.$p->id_produk) ?>" method="post" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus produk ini?')">
+                      <?php echo form_hidden($this->security->get_csrf_token_name(), $this->security->get_csrf_hash()); ?>
+                      <button type="submit" class="btn btn-danger btn-sm" title="Hapus Produk"><i class="fas fa-trash"></i></button>
+                    </form>
                   </td>
                 </tr>
                 <?php } ?>

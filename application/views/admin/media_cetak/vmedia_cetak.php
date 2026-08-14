@@ -14,7 +14,7 @@
                 <tr>
                   <th>No</th>
                   <th>Nama Media Cetak</th>
-                  <th>Produk</th>
+                  <th>Harga Media Cetak</th>
                   <th>Aksi</th>
                 </tr>
               </thead>
@@ -25,18 +25,17 @@
                 ?>
                 <tr>
                   <td><?php echo $no++ ?></td>
-                  <td><?php echo $mc->nama_media_cetak ?></td>
-                  <td><?php echo !empty($mc->nama_produk) ? $mc->nama_produk : 'Semua Produk'; ?></td>
+                  <td><?php echo htmlspecialchars($mc->nama_media_cetak, ENT_QUOTES, 'UTF-8'); ?></td>
+                  <td><?php echo isset($mc->harga_media_cetak) && $mc->harga_media_cetak !== NULL ? "Rp. " . number_format($mc->harga_media_cetak, 0, ',', '.') : '-'; ?></td>
                   <td>
                     <a href="<?php echo site_url('dashboard_abidkonveksi/edit_media_cetak/'.$mc->id_media_cetak) ?>" 
                        class="btn btn-warning btn-sm">
                        <i class="fas fa-pencil-alt"></i>
                     </a> 
-                    <a href="<?php echo site_url('dashboard_abidkonveksi/hapus_media_cetak/'.$mc->id_media_cetak) ?>" 
-                       class="btn btn-danger btn-sm"
-                       onclick="return confirm('Yakin ingin menghapus data ini?')">
-                       <i class="fas fa-trash"></i>
-                    </a>
+                    <form action="<?php echo site_url('dashboard_abidkonveksi/hapus_media_cetak/'.$mc->id_media_cetak) ?>" method="post" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus data ini?')">
+                      <?php echo form_hidden($this->security->get_csrf_token_name(), $this->security->get_csrf_hash()); ?>
+                      <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+                    </form>
                   </td>
                 </tr>
                 <?php } ?>

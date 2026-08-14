@@ -1,0 +1,222 @@
+﻿.customer-shell {
+    min-height: 100vh;
+}
+
+.customer-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.8rem 1.5rem;
+    background: linear-gradient(135deg, var(--portal-dark), #6a4120);
+    color: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    min-height: 82px;
+}
+
+.topbar-left,
+.topbar-right,
+.brand-link {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+}
+
+.brand-link small {
+    display: block;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.76rem;
+}
+
+.brand-mark {
+    width: 3.5rem;
+    height: 3.5rem;
+    display: block;
+    object-fit: contain;
+}
+
+.customer-nav-toggle {
+    border: 0;
+    border-radius: 0.9rem;
+    width: 2.6rem;
+    height: 2.6rem;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    display: none;
+}
+
+.customer-navbar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    flex: 1 1 auto;
+}
+
+.customer-nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.55rem;
+    padding: 0.62rem 0.95rem;
+    border-radius: 999px;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.94rem;
+    font-weight: 700;
+}
+
+.customer-nav-link:hover,
+.customer-nav-link.is-active {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.nav-contact-menu {
+    position: relative;
+}
+
+.nav-contact-toggle {
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+}
+
+.nav-contact-toggle i {
+    margin-left: 0.35rem;
+    font-size: 0.72rem;
+    opacity: 0.78;
+}
+
+.nav-contact-dropdown {
+    position: absolute;
+    top: calc(100% + 0.7rem);
+    left: 50%;
+    display: none;
+    min-width: 210px;
+    padding: 0.5rem;
+    border: 1px solid var(--portal-line);
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 24px 55px rgba(0, 29, 57, 0.16);
+    transform: translateX(-50%);
+    z-index: 50;
+}
+
+.nav-contact-menu.is-open .nav-contact-dropdown {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.nav-contact-dropdown a {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.78rem 0.85rem;
+    border-radius: 0.75rem;
+    color: var(--portal-text);
+    font-weight: 700;
+}
+
+.nav-contact-dropdown a:hover {
+    background: #edf6fb;
+    color: var(--portal-accent);
+}
+
+.nav-contact-dropdown i {
+    width: 1.15rem;
+    text-align: center;
+}
+
+.account-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.account-menu {
+    position: relative;
+}
+
+.account-menu-toggle {
+    border: 0;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+}
+
+.account-menu-toggle i {
+    font-size: 0.74rem;
+    opacity: 0.78;
+}
+
+.account-dropdown {
+    position: absolute;
+    top: calc(100% + 0.7rem);
+    right: 0;
+    display: none;
+    min-width: 220px;
+    padding: 0.5rem;
+    border: 1px solid var(--portal-line);
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 24px 55px rgba(0, 29, 57, 0.16);
+    z-index: 50;
+}
+
+.account-menu.is-open .account-dropdown {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.account-dropdown a {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.78rem 0.85rem;
+    border-radius: 0.75rem;
+    color: var(--portal-text);
+    font-weight: 700;
+}
+
+.account-dropdown a:hover,
+.account-dropdown a.is-active {
+    background: #edf6fb;
+    color: var(--portal-accent);
+}
+
+.account-dot {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: #4ade80;
+}
+
+.topbar-action {
+    border-radius: 999px;
+    padding-inline: 1rem;
+}
+
+.customer-layout {
+    display: block;
+    min-height: calc(100vh - var(--customer-topbar-offset));
+}
+
+.customer-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.customer-content {
+    width: min(100%, 1280px);
+    margin: 0 auto;
+    padding: 1.5rem;
+    display: grid;
+    gap: 1.5rem;
+}

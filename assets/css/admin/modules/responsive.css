@@ -1,0 +1,293 @@
+@media (max-width: 1199px) {
+  .admin-portal-body {
+    --admin-topbar-height: 74px;
+  }
+
+  .admin-portal-body .sb-topnav.admin-topbar {
+    min-height: var(--admin-topbar-height);
+    padding: 0.75rem 1rem;
+  }
+
+  .admin-portal-body .brand-mark {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .admin-portal-body #layoutSidenav #layoutSidenav_nav {
+    width: 280px;
+    height: calc(100vh - var(--admin-topbar-height));
+  }
+
+  .admin-portal-body #layoutSidenav #layoutSidenav_content {
+    margin-left: 280px !important;
+    width: calc(100% - 280px);
+    max-width: calc(100% - 280px);
+  }
+}
+
+@media (max-width: 991px) {
+  .admin-portal-body .card,
+  .admin-portal-body .admin-page-card,
+  .admin-portal-body .admin-list-card {
+    border-radius: 1rem;
+  }
+
+  .admin-portal-body .card-header,
+  .admin-portal-body .card-body,
+  .admin-portal-body .admin-list-card .card-header,
+  .admin-portal-body .admin-list-card .card-body {
+    padding: 1rem;
+  }
+
+  .admin-portal-body .row {
+    --bs-gutter-x: 1rem;
+    --bs-gutter-y: 1rem;
+  }
+
+  .admin-portal-body .form-control,
+  .admin-portal-body .form-select,
+  .admin-portal-body select.form-control {
+    min-height: 2.75rem;
+    font-size: 1rem;
+  }
+
+  .admin-portal-body textarea.form-control {
+    min-height: 7rem;
+  }
+
+  .admin-portal-body .btn {
+    min-height: 2.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+  }
+
+  .admin-portal-body .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-portal-body .table,
+  .admin-portal-body table.dataTable {
+    min-width: 860px;
+  }
+
+  .admin-portal-body .dataTables_wrapper .dataTables_length,
+  .admin-portal-body .dataTables_wrapper .dataTables_filter,
+  .admin-portal-body .dataTables_wrapper .dataTables_info,
+  .admin-portal-body .dataTables_wrapper .dataTables_paginate {
+    float: none;
+    width: 100%;
+    text-align: left;
+  }
+
+  .admin-portal-body .dataTables_wrapper .dataTables_filter {
+    margin-top: 0.75rem;
+  }
+
+  .admin-portal-body .dataTables_wrapper .dataTables_filter label,
+  .admin-portal-body .dataTables_wrapper .dataTables_length label {
+    width: 100%;
+  }
+
+  .admin-portal-body .dataTables_wrapper .dataTables_filter input,
+  .admin-portal-body .dataTables_wrapper .dataTables_length select {
+    width: 100%;
+    margin: 0.35rem 0 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .admin-portal-body {
+    --admin-topbar-height: 68px;
+  }
+
+  body.sb-nav-fixed.admin-portal-body {
+    padding-top: var(--admin-topbar-height);
+  }
+
+  .admin-portal-body .sb-topnav.admin-topbar {
+    gap: 0.65rem;
+    padding: 0.6rem 0.85rem;
+  }
+
+  .admin-portal-body .sidebar-toggle-btn {
+    display: inline-grid;
+  }
+
+  .admin-portal-body #layoutSidenav #layoutSidenav_nav {
+    position: fixed;
+    inset: var(--admin-topbar-height) auto 0 0;
+    width: min(88vw, 300px);
+    z-index: 1040;
+    transform: translateX(-100%) !important;
+    transition: transform 0.25s ease;
+  }
+
+  .admin-portal-body.sb-sidenav-toggled #layoutSidenav #layoutSidenav_nav {
+    transform: translateX(0) !important;
+  }
+
+  .admin-portal-body.sb-sidenav-toggled::after {
+    content: "";
+    position: fixed;
+    inset: var(--admin-topbar-height) 0 0 0;
+    background: rgba(0, 29, 57, 0.42);
+    z-index: 1030;
+  }
+
+  .admin-portal-body .topbar-right .account-pill {
+    display: none;
+  }
+
+  .admin-portal-body .brand-link {
+    min-width: 0;
+  }
+
+  .admin-portal-body .brand-link strong,
+  .admin-portal-body .brand-link small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .admin-portal-body .brand-link strong {
+    font-size: 0.92rem;
+  }
+
+  .admin-portal-body .brand-link small {
+    font-size: 0.7rem;
+  }
+
+  .admin-portal-body .brand-mark {
+    width: 2.55rem;
+    height: 2.55rem;
+  }
+
+  .admin-portal-body .topbar-action {
+    min-height: 2.35rem;
+    padding-inline: 0.78rem;
+    font-size: 0.9rem;
+  }
+
+  .admin-portal-body #layoutSidenav #layoutSidenav_content {
+    margin-left: 0 !important;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .admin-portal-body #layoutSidenav_content > main {
+    padding: 0.85rem;
+    min-height: auto;
+  }
+
+  .admin-portal-body .container-fluid {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  .admin-portal-body .card,
+  .admin-portal-body .admin-page-card,
+  .admin-portal-body .admin-list-card {
+    border-radius: 0.9rem;
+    box-shadow: 0 14px 34px rgba(0, 29, 57, 0.08);
+  }
+
+  .admin-portal-body .card-header,
+  .admin-portal-body .card-body,
+  .admin-portal-body .admin-list-card .card-header,
+  .admin-portal-body .admin-list-card .card-body {
+    padding: 0.85rem;
+  }
+
+  .admin-portal-body .card-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .admin-portal-body .card-header .btn,
+  .admin-portal-body form .btn,
+  .admin-portal-body .form-actions .btn {
+    width: 100%;
+  }
+
+  .admin-portal-body .table th,
+  .admin-portal-body .table td {
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  .admin-portal-body .table td img {
+    max-width: 56px;
+    max-height: 56px;
+  }
+
+  .admin-portal-body td .btn,
+  .admin-portal-body .table .btn {
+    width: 2.35rem;
+    min-height: 2.35rem;
+    padding: 0;
+    border-radius: 999px;
+  }
+
+  .admin-portal-body .dataTables_wrapper .dataTables_paginate {
+    display: flex;
+    justify-content: flex-start;
+    gap: 0.35rem;
+    overflow-x: auto;
+    padding-bottom: 0.2rem;
+  }
+
+  .admin-portal-body .dataTables_wrapper .dataTables_paginate .paginate_button {
+    margin-left: 0 !important;
+  }
+
+  .admin-portal-body .admin-footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    border-radius: 1rem;
+    padding: 1rem;
+  }
+
+  .admin-portal-body .receipt-preview-overlay {
+    padding: 0.65rem;
+  }
+}
+
+@media (max-width: 575px) {
+  .admin-portal-body .brand-link span {
+    display: none;
+  }
+
+  .admin-portal-body .topbar-right {
+    gap: 0.45rem;
+  }
+
+  .admin-portal-body .sidebar-intro,
+  .admin-portal-body .sidebar-note {
+    display: none;
+  }
+
+  .admin-portal-body .admin-sidebar-inner {
+    padding: 1rem;
+  }
+
+  .admin-portal-body .sidebar-panel,
+  .admin-portal-body .admin-sidebar-nav,
+  .admin-portal-body .admin-nav-group {
+    gap: 0.55rem;
+  }
+
+  .admin-portal-body .sidebar-link {
+    min-height: 3rem;
+    border-radius: 0.85rem;
+    padding: 0.8rem 0.9rem;
+  }
+
+  .admin-portal-body #layoutSidenav_content > main {
+    padding: 0.65rem;
+  }
+}

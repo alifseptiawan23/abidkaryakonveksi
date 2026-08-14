@@ -41,20 +41,8 @@ class Konveksi_model extends CI_Model
     // Generate Kode Customer Otomatis
     public function generate_kode_customer() 
     {
-        $this->db->select_max('kode_customer');
-        $this->db->like('kode_customer', 'CUST-');
-        $query = $this->db->get('customer');
-        $hasil = $query->row();
-
-        if ($hasil->kode_customer != null) {
-            // CUST-005 -> ambil '005', ubah ke integer, tambah 1
-            $angka_terakhir = (int) substr($hasil->kode_customer, 5);
-            $angka_baru = $angka_terakhir + 1;
-        } else {
-            $angka_baru = 1; // Jika kosong mulai dari 1
-        }
-
-        return 'CUST-' . str_pad($angka_baru, 3, "0", STR_PAD_LEFT);
+        $next_id = ((int) $this->db->select_max('id')->get('users')->row()->id) + 1;
+        return 'USR-' . str_pad($next_id, 3, "0", STR_PAD_LEFT);
     }
 
     public function generate_kode_produk()
@@ -76,19 +64,40 @@ class Konveksi_model extends CI_Model
 
     function lihat_customer()
     {
+        $this->db->select("
+            id,
+            CONCAT('USR-', LPAD(id, 3, '0')) AS kode_customer,
+            COALESCE(NULLIF(nama_lengkap, ''), username) AS nama_customer,
+            alamat,
+            no_wa AS no_hp
+        ", FALSE);
+        $this->db->where('role', 'user');
         $this->db->order_by('id', 'DESC');
-        return $this->db->get('customer'); 
+        return $this->db->get('users');
     }
 
     function simpan_customer($data)
     {
-        return $this->db->insert('customer', $data);
+        return $this->db->insert('users', array(
+            'username' => strtolower(preg_replace('/[^a-z0-9_]/i', '', isset($data['nama_customer']) ? $data['nama_customer'] : 'user')),
+            'password' => password_hash(
+                isset($data['password']) && strlen((string) $data['password']) >= 8
+                    ? (string) $data['password']
+                    : bin2hex(random_bytes(16)),
+                PASSWORD_DEFAULT
+            ),
+            'role' => 'user',
+            'nama_lengkap' => isset($data['nama_customer']) ? $data['nama_customer'] : '',
+            'alamat' => isset($data['alamat']) ? $data['alamat'] : '',
+            'no_wa' => isset($data['no_hp']) ? $data['no_hp'] : NULL
+        ));
     }
 
     function hapus_customer($idcustomer)
     {
         $this->db->where('id', $idcustomer);
-        return $this->db->delete('customer');
+        $this->db->where('role', 'user');
+        return $this->db->delete('users');
     }
 
     // ====================== ORDERS (TRANSAKSI) ======================
@@ -98,10 +107,11 @@ class Konveksi_model extends CI_Model
     {
         $this->db->select('
             orders.*, 
-            customer.nama_customer, 
-            customer.kode_customer,
+            COALESCE(NULLIF(users.nama_lengkap, ""), users.username, "Customer") AS nama_customer,
+            CONCAT("USR-", LPAD(users.id, 3, "0")) AS kode_customer,
             produk.nama_produk,
             varian_baju.nama_varian,
+            kombinasi_warna.nama_kombinasi_warna,
             media_cetak.nama_media_cetak,
             jenis_kain.nama_kain,
             warna.nama_warna,
@@ -115,13 +125,23 @@ class Konveksi_model extends CI_Model
             order_details.`4xl` AS size_4xl,
             order_details.`5xl` AS size_5xl,
             order_details.jumlah,
+            order_details.harga_produk,
+            order_details.harga_jenis_kain,
+            order_details.harga_media_cetak,
+            order_details.harga_varian,
+            order_details.harga_kombinasi_warna,
+            order_details.harga_lain_lain,
+            order_details.keterangan_lain_lain,
+            order_details.harga_satuan,
+            order_details.subtotal,
             order_details.id_detail
         ');
         $this->db->from('orders');
-        $this->db->join('customer', 'customer.id = orders.id_customer', 'left');
+        $this->db->join('users', 'users.id = orders.id_customer', 'left');
         $this->db->join('order_details', 'order_details.id_order = orders.id', 'left');
         $this->db->join('produk', 'produk.id_produk = order_details.id_produk', 'left');
         $this->db->join('varian_baju', 'varian_baju.id_varian = order_details.id_varian', 'left');
+        $this->db->join('kombinasi_warna', 'kombinasi_warna.id_kombinasi_warna = order_details.id_kombinasi_warna', 'left');
         $this->db->join('media_cetak', 'media_cetak.id_media_cetak = order_details.id_media_cetak', 'left');
         $this->db->join('jenis_kain', 'jenis_kain.id_jenis_kain = order_details.id_jenis_kain', 'left');
         $this->db->join('warna', 'warna.id_warna = order_details.id_warna', 'left');
@@ -136,6 +156,7 @@ class Konveksi_model extends CI_Model
             order_details.id_detail,
             order_details.id_produk,
             order_details.id_varian,
+            order_details.id_kombinasi_warna,
             order_details.id_media_cetak,
             order_details.id_jenis_kain,
             order_details.id_warna,
@@ -148,7 +169,16 @@ class Konveksi_model extends CI_Model
             order_details.`3xl` AS size_3xl,
             order_details.`4xl` AS size_4xl,
             order_details.`5xl` AS size_5xl,
-            order_details.jumlah
+            order_details.jumlah,
+            order_details.harga_produk,
+            order_details.harga_jenis_kain,
+            order_details.harga_media_cetak,
+            order_details.harga_varian,
+            order_details.harga_kombinasi_warna,
+            order_details.harga_lain_lain,
+            order_details.keterangan_lain_lain,
+            order_details.harga_satuan,
+            order_details.subtotal
         ');
         $this->db->from('orders');
         $this->db->join('order_details', 'order_details.id_order = orders.id', 'left');
@@ -160,10 +190,10 @@ class Konveksi_model extends CI_Model
     {
         $this->db->select('
             orders.*,
-            customer.kode_customer,
-            customer.nama_customer,
-            customer.alamat,
-            customer.no_hp,
+            CONCAT("USR-", LPAD(users.id, 3, "0")) AS kode_customer,
+            COALESCE(NULLIF(users.nama_lengkap, ""), users.username, "Customer") AS nama_customer,
+            users.alamat,
+            users.no_wa AS no_hp,
             order_details.id_detail,
             order_details.gambar,
             order_details.jumlah,
@@ -175,19 +205,30 @@ class Konveksi_model extends CI_Model
             order_details.`3xl` AS size_3xl,
             order_details.`4xl` AS size_4xl,
             order_details.`5xl` AS size_5xl,
+            order_details.harga_produk,
+            order_details.harga_jenis_kain,
+            order_details.harga_media_cetak,
+            order_details.harga_varian,
+            order_details.harga_kombinasi_warna,
+            order_details.harga_lain_lain,
+            order_details.keterangan_lain_lain,
+            order_details.harga_satuan,
+            order_details.subtotal,
             produk.nama_produk,
             jenis_kain.nama_kain,
             warna.nama_warna,
             varian_baju.nama_varian,
+            kombinasi_warna.nama_kombinasi_warna,
             media_cetak.nama_media_cetak
         ');
         $this->db->from('orders');
-        $this->db->join('customer', 'customer.id = orders.id_customer', 'left');
+        $this->db->join('users', 'users.id = orders.id_customer', 'left');
         $this->db->join('order_details', 'order_details.id_order = orders.id', 'left');
         $this->db->join('produk', 'produk.id_produk = order_details.id_produk', 'left');
         $this->db->join('jenis_kain', 'jenis_kain.id_jenis_kain = order_details.id_jenis_kain', 'left');
         $this->db->join('warna', 'warna.id_warna = order_details.id_warna', 'left');
         $this->db->join('varian_baju', 'varian_baju.id_varian = order_details.id_varian', 'left');
+        $this->db->join('kombinasi_warna', 'kombinasi_warna.id_kombinasi_warna = order_details.id_kombinasi_warna', 'left');
         $this->db->join('media_cetak', 'media_cetak.id_media_cetak = order_details.id_media_cetak', 'left');
         $this->db->where('orders.id', $id);
         return $this->db->get();
@@ -202,6 +243,7 @@ class Konveksi_model extends CI_Model
             jenis_kain.nama_kain, 
             warna.nama_warna, 
             varian_baju.nama_varian,
+            kombinasi_warna.nama_kombinasi_warna,
             media_cetak.nama_media_cetak
         ');
         $this->db->from('order_details');
@@ -209,6 +251,7 @@ class Konveksi_model extends CI_Model
         $this->db->join('jenis_kain', 'jenis_kain.id_jenis_kain = order_details.id_jenis_kain', 'left');
         $this->db->join('warna', 'warna.id_warna = order_details.id_warna', 'left');
         $this->db->join('varian_baju', 'varian_baju.id_varian = order_details.id_varian', 'left');
+        $this->db->join('kombinasi_warna', 'kombinasi_warna.id_kombinasi_warna = order_details.id_kombinasi_warna', 'left');
         $this->db->join('media_cetak', 'media_cetak.id_media_cetak = order_details.id_media_cetak', 'left');
         $this->db->where('order_details.id_order', $id_order);
         
@@ -228,6 +271,59 @@ class Konveksi_model extends CI_Model
         return $this->db->insert('order_details', $data);
     }
 
+    public function update_order_totals($id_order, $total_qty, $total_harga)
+    {
+        return $this->db
+            ->where('id', (int) $id_order)
+            ->update('orders', array(
+                'total_qty' => (int) $total_qty,
+                'total_harga' => (float) $total_harga
+            ));
+    }
+
+    public function get_order_price_components($id_produk, $id_jenis_kain, $id_media_cetak, $id_varian, $id_kombinasi_warna)
+    {
+        return array(
+            'harga_produk' => $this->get_master_price('produk', 'id_produk', $id_produk, 'harga_produk'),
+            'harga_jenis_kain' => $this->get_master_price('jenis_kain', 'id_jenis_kain', $id_jenis_kain, 'harga_kain'),
+            'harga_media_cetak' => $this->get_master_price('media_cetak', 'id_media_cetak', $id_media_cetak, 'harga_media_cetak'),
+            'harga_varian' => $this->get_master_price('varian_baju', 'id_varian', $id_varian, 'harga_varian'),
+            'harga_kombinasi_warna' => $this->get_master_price('kombinasi_warna', 'id_kombinasi_warna', $id_kombinasi_warna, 'harga_kombinasi_warna')
+        );
+    }
+
+    public function calculate_order_price($components, $jumlah, $harga_lain_lain = 0)
+    {
+        $harga_satuan = 0;
+
+        foreach (array('harga_produk', 'harga_jenis_kain', 'harga_media_cetak', 'harga_varian', 'harga_kombinasi_warna') as $field) {
+            $harga_satuan += isset($components[$field]) ? (float) $components[$field] : 0;
+        }
+
+        $harga_satuan += max(0, (float) $harga_lain_lain);
+        $jumlah = max(0, (int) $jumlah);
+
+        return array(
+            'harga_satuan' => $harga_satuan,
+            'subtotal' => $harga_satuan * $jumlah
+        );
+    }
+
+    private function get_master_price($table, $primary_key, $id, $price_column)
+    {
+        if ($id === NULL || $id === '') {
+            return 0;
+        }
+
+        $row = $this->db
+            ->select('COALESCE(' . $price_column . ', 0) AS harga', FALSE)
+            ->where($primary_key, (int) $id)
+            ->get($table)
+            ->row();
+
+        return $row && isset($row->harga) ? (float) $row->harga : 0;
+    }
+
     // Menghapus Order (Order Details akan otomatis terhapus karena di DB ada ON DELETE CASCADE)
     public function hapus_orders($id_order)
     {
@@ -239,19 +335,30 @@ class Konveksi_model extends CI_Model
 
     public function lihat_jenis_kain()
     {
-        $this->db->select('jenis_kain.*, produk.nama_produk');
+        $this->db->select('jenis_kain.*');
+        $this->db->select('GROUP_CONCAT(DISTINCT produk_jenis_kain.id_produk ORDER BY produk_jenis_kain.id_produk SEPARATOR ",") AS product_ids', FALSE);
+        $this->db->select('GROUP_CONCAT(DISTINCT produk.nama_produk ORDER BY produk.nama_produk SEPARATOR ", ") AS nama_produk', FALSE);
         $this->db->from('jenis_kain');
-        $this->db->join('produk', 'produk.id_produk = jenis_kain.id_produk', 'left');
+        $this->db->join('produk_jenis_kain', 'produk_jenis_kain.id_jenis_kain = jenis_kain.id_jenis_kain', 'left');
+        $this->db->join('produk', 'produk.id_produk = produk_jenis_kain.id_produk', 'left');
+        $this->db->group_by('jenis_kain.id_jenis_kain');
         $this->db->order_by('jenis_kain.nama_kain', 'ASC');
         return $this->db->get();
     }
 
     public function lihat_warna()
     {
-        $this->db->select('warna.*, jenis_kain.nama_kain, jenis_kain.id_produk, produk.nama_produk');
+        $this->db->select('warna.*');
+        $this->db->select('GROUP_CONCAT(DISTINCT jenis_kain.id_jenis_kain ORDER BY jenis_kain.nama_kain SEPARATOR ",") AS kain_ids', FALSE);
+        $this->db->select('GROUP_CONCAT(DISTINCT jenis_kain.nama_kain ORDER BY jenis_kain.nama_kain SEPARATOR ", ") AS nama_kain', FALSE);
+        $this->db->select('GROUP_CONCAT(DISTINCT produk_jenis_kain.id_produk ORDER BY produk_jenis_kain.id_produk SEPARATOR ",") AS product_ids', FALSE);
+        $this->db->select('GROUP_CONCAT(DISTINCT produk.nama_produk ORDER BY produk.nama_produk SEPARATOR ", ") AS nama_produk', FALSE);
         $this->db->from('warna');
-        $this->db->join('jenis_kain', 'jenis_kain.id_jenis_kain = warna.id_jenis_kain', 'left');
-        $this->db->join('produk', 'produk.id_produk = jenis_kain.id_produk', 'left');
+        $this->db->join('jenis_kain_warna', 'jenis_kain_warna.id_warna = warna.id_warna', 'left');
+        $this->db->join('jenis_kain', 'jenis_kain.id_jenis_kain = jenis_kain_warna.id_jenis_kain', 'left');
+        $this->db->join('produk_jenis_kain', 'produk_jenis_kain.id_jenis_kain = jenis_kain.id_jenis_kain', 'left');
+        $this->db->join('produk', 'produk.id_produk = produk_jenis_kain.id_produk', 'left');
+        $this->db->group_by('warna.id_warna');
         $this->db->order_by('warna.nama_warna', 'ASC');
         return $this->db->get();
     }
@@ -263,18 +370,39 @@ class Konveksi_model extends CI_Model
 
     public function lihat_varian_baju()
     {
-        $this->db->select('varian_baju.*, produk.nama_produk');
+        $this->db->select('varian_baju.*');
+        $this->db->select('GROUP_CONCAT(DISTINCT produk_varian_baju.id_produk ORDER BY produk_varian_baju.id_produk SEPARATOR ",") AS product_ids', FALSE);
+        $this->db->select('GROUP_CONCAT(DISTINCT produk.nama_produk ORDER BY produk.nama_produk SEPARATOR ", ") AS nama_produk', FALSE);
         $this->db->from('varian_baju');
-        $this->db->join('produk', 'produk.id_produk = varian_baju.id_produk', 'left');
+        $this->db->join('produk_varian_baju', 'produk_varian_baju.id_varian = varian_baju.id_varian', 'left');
+        $this->db->join('produk', 'produk.id_produk = produk_varian_baju.id_produk', 'left');
+        $this->db->group_by('varian_baju.id_varian');
         $this->db->order_by('varian_baju.nama_varian', 'ASC');
+        return $this->db->get();
+    }
+
+    public function lihat_kombinasi_warna()
+    {
+        $this->db->select('kombinasi_warna.*');
+        $this->db->select('GROUP_CONCAT(DISTINCT produk_kombinasi_warna.id_produk ORDER BY produk_kombinasi_warna.id_produk SEPARATOR ",") AS product_ids', FALSE);
+        $this->db->select('GROUP_CONCAT(DISTINCT produk.nama_produk ORDER BY produk.nama_produk SEPARATOR ", ") AS nama_produk', FALSE);
+        $this->db->from('kombinasi_warna');
+        $this->db->join('produk_kombinasi_warna', 'produk_kombinasi_warna.id_kombinasi_warna = kombinasi_warna.id_kombinasi_warna', 'left');
+        $this->db->join('produk', 'produk.id_produk = produk_kombinasi_warna.id_produk', 'left');
+        $this->db->group_by('kombinasi_warna.id_kombinasi_warna');
+        $this->db->order_by('kombinasi_warna.nama_kombinasi_warna', 'ASC');
         return $this->db->get();
     }
 
     public function lihat_media_cetak()
     {
-        $this->db->select('media_cetak.*, produk.nama_produk');
+        $this->db->select('media_cetak.*');
+        $this->db->select('GROUP_CONCAT(DISTINCT produk_media_cetak.id_produk ORDER BY produk_media_cetak.id_produk SEPARATOR ",") AS product_ids', FALSE);
+        $this->db->select('GROUP_CONCAT(DISTINCT produk.nama_produk ORDER BY produk.nama_produk SEPARATOR ", ") AS nama_produk', FALSE);
         $this->db->from('media_cetak');
-        $this->db->join('produk', 'produk.id_produk = media_cetak.id_produk', 'left');
+        $this->db->join('produk_media_cetak', 'produk_media_cetak.id_media_cetak = media_cetak.id_media_cetak', 'left');
+        $this->db->join('produk', 'produk.id_produk = produk_media_cetak.id_produk', 'left');
+        $this->db->group_by('media_cetak.id_media_cetak');
         $this->db->order_by('media_cetak.nama_media_cetak', 'ASC');
         return $this->db->get();
     }
@@ -290,23 +418,24 @@ class Konveksi_model extends CI_Model
             ->count_all_results($table) > 0;
     }
 
-    public function get_reference_parent_id($table, $primary_key, $id, $parent_column)
+    public function is_warna_related_to_jenis_kain($id_warna, $id_jenis_kain)
     {
-        if ($id === NULL || $id === '') {
-            return NULL;
+        return $this->db
+            ->where('id_warna', (int) $id_warna)
+            ->where('id_jenis_kain', (int) $id_jenis_kain)
+            ->count_all_results('jenis_kain_warna') > 0;
+    }
+
+    public function is_related_to_product($relation_table, $relation_column, $relation_id, $id_produk)
+    {
+        if ($relation_id === NULL || $relation_id === '') {
+            return TRUE;
         }
 
-        $row = $this->db
-            ->select($parent_column)
-            ->where($primary_key, (int) $id)
-            ->get($table)
-            ->row();
-
-        if (!$row || !isset($row->$parent_column)) {
-            return NULL;
-        }
-
-        return $row->$parent_column !== NULL ? (int) $row->$parent_column : NULL;
+        return $this->db
+            ->where('id_produk', (int) $id_produk)
+            ->where($relation_column, (int) $relation_id)
+            ->count_all_results($relation_table) > 0;
     }
 
     public function get_products_catalog($limit = NULL)
@@ -349,6 +478,25 @@ class Konveksi_model extends CI_Model
             orders.no_transaksi,
             orders.tanggal,
             orders.status,
+            orders.payment_status,
+            orders.price_locked_at,
+            orders.payment_completed_at,
+            (SELECT COALESCE(SUM(op.gross_amount), 0)
+                FROM order_payments op
+                WHERE op.id_order = orders.id
+                  AND op.transaction_status IN (\'capture\', \'settlement\')
+                  AND (op.fraud_status IS NULL OR op.fraud_status NOT IN (\'challenge\', \'deny\'))
+            ) AS paid_amount,
+            orders.total_qty,
+            orders.total_harga,
+            orders.catatan_order,
+            users.username,
+            users.nama_lengkap,
+            users.email,
+            users.alamat,
+            users.no_wa,
+            COALESCE(NULLIF(users.nama_lengkap, ""), users.username, "Customer") AS nama_customer,
+            CONCAT("USR-", LPAD(users.id, 3, "0")) AS kode_customer,
             order_details.gambar,
             order_details.jumlah,
             order_details.s,
@@ -359,16 +507,28 @@ class Konveksi_model extends CI_Model
             order_details.`3xl` AS size_3xl,
             order_details.`4xl` AS size_4xl,
             order_details.`5xl` AS size_5xl,
+            order_details.harga_produk,
+            order_details.harga_jenis_kain,
+            order_details.harga_media_cetak,
+            order_details.harga_varian,
+            order_details.harga_kombinasi_warna,
+            order_details.harga_lain_lain,
+            order_details.keterangan_lain_lain,
+            order_details.harga_satuan,
+            order_details.subtotal,
             produk.nama_produk,
             varian_baju.nama_varian,
+            kombinasi_warna.nama_kombinasi_warna,
             media_cetak.nama_media_cetak,
             jenis_kain.nama_kain,
             warna.nama_warna
         ');
         $this->db->from('orders');
+        $this->db->join('users', 'users.id = orders.id_customer', 'left');
         $this->db->join('order_details', 'order_details.id_order = orders.id', 'left');
         $this->db->join('produk', 'produk.id_produk = order_details.id_produk', 'left');
         $this->db->join('varian_baju', 'varian_baju.id_varian = order_details.id_varian', 'left');
+        $this->db->join('kombinasi_warna', 'kombinasi_warna.id_kombinasi_warna = order_details.id_kombinasi_warna', 'left');
         $this->db->join('media_cetak', 'media_cetak.id_media_cetak = order_details.id_media_cetak', 'left');
         $this->db->join('jenis_kain', 'jenis_kain.id_jenis_kain = order_details.id_jenis_kain', 'left');
         $this->db->join('warna', 'warna.id_warna = order_details.id_warna', 'left');
@@ -388,7 +548,7 @@ class Konveksi_model extends CI_Model
         $this->db->select("
             COUNT(*) AS total_orders,
             SUM(CASE WHEN status = 'Selesai' THEN 1 ELSE 0 END) AS selesai,
-            SUM(CASE WHEN status IN ('Menunggu Konfirmasi', 'Menunggu Pembayaran', 'Proses') THEN 1 ELSE 0 END) AS aktif,
+            SUM(CASE WHEN status IN ('Menunggu Konfirmasi', 'Menunggu DP', 'Proses', 'Pelunasan') THEN 1 ELSE 0 END) AS aktif,
             SUM(CASE WHEN status = 'Batal' THEN 1 ELSE 0 END) AS batal
         ", FALSE);
         $this->db->from('orders');
@@ -399,9 +559,9 @@ class Konveksi_model extends CI_Model
 
     public function get_recent_orders($limit = 6)
     {
-        $this->db->select('orders.no_transaksi, orders.tanggal, orders.status, customer.nama_customer, produk.nama_produk');
+        $this->db->select('orders.no_transaksi, orders.tanggal, orders.status, COALESCE(NULLIF(users.nama_lengkap, ""), users.username, "Customer") AS nama_customer, produk.nama_produk', FALSE);
         $this->db->from('orders');
-        $this->db->join('customer', 'customer.id = orders.id_customer', 'left');
+        $this->db->join('users', 'users.id = orders.id_customer', 'left');
         $this->db->join('order_details', 'order_details.id_order = orders.id', 'left');
         $this->db->join('produk', 'produk.id_produk = order_details.id_produk', 'left');
         $this->db->order_by('orders.tanggal', 'DESC');
@@ -416,7 +576,7 @@ class Konveksi_model extends CI_Model
         $summary = new stdClass();
 
         $summary->total_produk = (int) $this->db->count_all('produk');
-        $summary->total_customer = (int) $this->db->count_all('customer');
+        $summary->total_customer = (int) $this->db->where('role', 'user')->count_all_results('users');
         $summary->total_order = (int) $this->db->count_all('orders');
 
         $qty_row = $this->db
@@ -427,7 +587,7 @@ class Konveksi_model extends CI_Model
 
         $status_row = $this->db->select("
             SUM(CASE WHEN status = 'Selesai' THEN 1 ELSE 0 END) AS selesai,
-            SUM(CASE WHEN status IN ('Menunggu Konfirmasi', 'Menunggu Pembayaran', 'Proses') THEN 1 ELSE 0 END) AS aktif,
+            SUM(CASE WHEN status IN ('Menunggu Konfirmasi', 'Menunggu DP', 'Proses', 'Pelunasan') THEN 1 ELSE 0 END) AS aktif,
             SUM(CASE WHEN status = 'Batal' THEN 1 ELSE 0 END) AS batal
         ", FALSE)->get('orders')->row();
 
@@ -478,19 +638,21 @@ class Konveksi_model extends CI_Model
             orders.no_transaksi,
             orders.tanggal,
             orders.status,
-            customer.nama_customer,
-            customer.kode_customer,
+            COALESCE(NULLIF(users.nama_lengkap, ""), users.username, "Customer") AS nama_customer,
+            CONCAT("USR-", LPAD(users.id, 3, "0")) AS kode_customer,
             produk.nama_produk,
             varian_baju.nama_varian,
+            kombinasi_warna.nama_kombinasi_warna,
             jenis_kain.nama_kain,
             warna.nama_warna,
             order_details.jumlah
         ');
         $this->db->from('orders');
-        $this->db->join('customer', 'customer.id = orders.id_customer', 'left');
+        $this->db->join('users', 'users.id = orders.id_customer', 'left');
         $this->db->join('order_details', 'order_details.id_order = orders.id', 'left');
         $this->db->join('produk', 'produk.id_produk = order_details.id_produk', 'left');
         $this->db->join('varian_baju', 'varian_baju.id_varian = order_details.id_varian', 'left');
+        $this->db->join('kombinasi_warna', 'kombinasi_warna.id_kombinasi_warna = order_details.id_kombinasi_warna', 'left');
         $this->db->join('jenis_kain', 'jenis_kain.id_jenis_kain = order_details.id_jenis_kain', 'left');
         $this->db->join('warna', 'warna.id_warna = order_details.id_warna', 'left');
         $this->db->order_by('orders.tanggal', 'DESC');

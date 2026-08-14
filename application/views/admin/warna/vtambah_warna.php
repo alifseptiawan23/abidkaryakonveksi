@@ -17,6 +17,7 @@
                 <?php endif; ?>
 
                 <form action="<?php echo site_url('dashboard_abidkonveksi/simpan_warna')?>" method="post">
+                    <?php echo form_hidden($this->security->get_csrf_token_name(), $this->security->get_csrf_hash()); ?>
                     <div class="form-group mb-3">
                         <label>Nama Warna *</label>
                         <input type="text" class="form-control" name="nama_warna" placeholder="Contoh: Merah Maroon" required>
@@ -29,17 +30,6 @@
                             <input type="text" class="form-control" id="hex_color" name="hex_color" value="#000000" placeholder="Contoh: #FF5733" pattern="^#([A-Fa-f0-9]{6})$" maxlength="50" required>
                         </div>
                         <small class="text-muted">Gunakan format hex, misalnya <code>#FF5733</code>.</small>
-                    </div>
-
-                    <div class="form-group mb-3">
-                        <label>Jenis Kain</label>
-                        <select class="form-control" name="id_jenis_kain">
-                            <option value="">Semua Jenis Kain</option>
-                            <?php foreach ($jenis_kain as $jk): ?>
-                                <option value="<?php echo $jk->id_jenis_kain; ?>"><?php echo $jk->nama_kain; ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                        <small class="text-muted">Warna akan mengikuti jenis kain yang dipilih.</small>
                     </div>
 
                     <div class="form-group mt-4">

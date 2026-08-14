@@ -24,6 +24,7 @@
                 <?php endif; ?>
 
                 <form action="<?php echo site_url('dashboard_abidkonveksi/simpan_customer')?>" method="post">
+                    <?php echo form_hidden($this->security->get_csrf_token_name(), $this->security->get_csrf_hash()); ?>
 
                     <!-- KODE CUSTOMER OTOMATIS (READONLY) -->
                     <div class="form-group mb-3">
@@ -52,6 +53,13 @@
                                pattern="[0-9]+" 
                                title="Hanya angka"
                                required>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="password">Password Awal <span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" name="password" id="password"
+                               minlength="8" autocomplete="new-password" required>
+                        <small class="text-muted">Minimal 8 karakter dan sampaikan kepada customer melalui saluran yang aman.</small>
                     </div>
 
                     <div class="form-group mt-4">

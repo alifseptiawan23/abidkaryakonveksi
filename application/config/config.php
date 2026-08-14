@@ -23,7 +23,17 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 | a PHP script and you can easily do that on your own.
 |
 */
-$config['base_url'] = 'http://localhost/abidkonveksi';
+$hosting_settings = array();
+if (ENVIRONMENT === 'production' && is_file(APPPATH . 'config/hosting.php')) {
+    $loaded_hosting_settings = include APPPATH . 'config/hosting.php';
+    $hosting_settings = is_array($loaded_hosting_settings) ? $loaded_hosting_settings : array();
+}
+
+$app_base_url = trim((string) getenv('APP_BASE_URL'));
+$default_base_url = ENVIRONMENT === 'production'
+    ? (isset($hosting_settings['base_url']) ? $hosting_settings['base_url'] : 'https://darkorchid-boar-478140.hostingersite.com')
+    : 'http://localhost/abidkonveksi';
+$config['base_url'] = rtrim($app_base_url !== '' ? $app_base_url : $default_base_url, '/') . '/';
 
 /*
 |--------------------------------------------------------------------------
@@ -138,7 +148,7 @@ $config['subclass_prefix'] = 'MY_';
 | Note: This will NOT disable or override the CodeIgniter-specific
 |	autoloading (application/config/autoload.php)
 */
-$config['composer_autoload'] = FALSE;
+$config['composer_autoload'] = FCPATH . 'vendor/autoload.php';
 
 /*
 |--------------------------------------------------------------------------
@@ -225,7 +235,7 @@ $config['allow_get_array'] = TRUE;
 | your log files will fill up very fast.
 |
 */
-$config['log_threshold'] = 0;
+$config['log_threshold'] = ENVIRONMENT === 'production' ? 1 : 0;
 
 /*
 |--------------------------------------------------------------------------
@@ -326,7 +336,10 @@ $config['cache_query_string'] = FALSE;
 | https://codeigniter.com/userguide3/libraries/encryption.html
 |
 */
-$config['encryption_key'] = '';
+$app_encryption_key = getenv('APP_ENCRYPTION_KEY');
+$config['encryption_key'] = trim((string) ($app_encryption_key !== FALSE
+	? $app_encryption_key
+	: (isset($hosting_settings['encryption_key']) ? $hosting_settings['encryption_key'] : '')));
 
 /*
 |--------------------------------------------------------------------------
@@ -411,8 +424,11 @@ $config['sess_regenerate_destroy'] = FALSE;
 $config['cookie_prefix']	= '';
 $config['cookie_domain']	= '';
 $config['cookie_path']		= '/';
-$config['cookie_secure']	= FALSE;
-$config['cookie_httponly'] 	= FALSE;
+$cookie_secure = getenv('COOKIE_SECURE');
+$config['cookie_secure']	= $cookie_secure !== FALSE
+	? filter_var($cookie_secure, FILTER_VALIDATE_BOOLEAN)
+	: ENVIRONMENT === 'production';
+$config['cookie_httponly'] 	= TRUE;
 $config['cookie_samesite'] 	= 'Lax';
 
 /*
@@ -457,12 +473,15 @@ $config['global_xss_filtering'] = FALSE;
 | 'csrf_regenerate' = Regenerate token on every submission
 | 'csrf_exclude_uris' = Array of URIs which ignore CSRF checks
 */
-$config['csrf_protection'] = FALSE;
+$config['csrf_protection'] = TRUE;
 $config['csrf_token_name'] = 'csrf_test_name';
 $config['csrf_cookie_name'] = 'csrf_cookie_name';
 $config['csrf_expire'] = 7200;
-$config['csrf_regenerate'] = TRUE;
-$config['csrf_exclude_uris'] = array();
+$config['csrf_regenerate'] = FALSE;
+$config['csrf_exclude_uris'] = array(
+    // Midtrans authenticates this public server-to-server endpoint by signature.
+    'payment/midtrans/notification'
+);
 
 /*
 |--------------------------------------------------------------------------

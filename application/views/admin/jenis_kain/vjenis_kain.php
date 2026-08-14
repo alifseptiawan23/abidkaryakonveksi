@@ -14,8 +14,8 @@
                 <tr>
                   <th>No</th>
                   <th>Nama Kain</th>
-                  <th>Harga (per meter/satuan)</th>
-                  <th>Produk</th>
+                  <th>Harga (per pcs)</th>
+                  <th>Warna</th>
                   <th>Aksi</th>
                 </tr>
               </thead>
@@ -26,19 +26,33 @@
                 ?>
                 <tr>
                   <td><?php echo $no++ ?></td>
-                  <td><?php echo $jk->nama_kain ?></td>
+                  <td><?php echo htmlspecialchars($jk->nama_kain, ENT_QUOTES, 'UTF-8'); ?></td>
                   <td><?php echo "Rp. " . number_format($jk->harga_kain, 0, ',', '.'); ?></td>
-                  <td><?php echo !empty($jk->nama_produk) ? $jk->nama_produk : 'Semua Produk'; ?></td>
+                  <td>
+                    <?php if (!empty($jk->warna_data)): ?>
+                      <div class="color-swatch-list">
+                        <?php foreach (explode('||', $jk->warna_data) as $warna_item): ?>
+                          <?php
+                            $warna_parts = explode('::', $warna_item);
+                            $warna_name = isset($warna_parts[0]) ? $warna_parts[0] : '-';
+                            $warna_hex = isset($warna_parts[1]) && $warna_parts[1] !== '' ? $warna_parts[1] : '#D1D5DB';
+                          ?>
+                          <span class="color-swatch" style="--swatch-color: <?php echo htmlspecialchars($warna_hex, ENT_QUOTES, 'UTF-8'); ?>;" title="<?php echo htmlspecialchars($warna_name, ENT_QUOTES, 'UTF-8'); ?>"></span>
+                        <?php endforeach; ?>
+                      </div>
+                    <?php else: ?>
+                      -
+                    <?php endif; ?>
+                  </td>
                   <td>
                     <a href="<?php echo site_url('dashboard_abidkonveksi/edit_jenis_kain/'.$jk->id_jenis_kain) ?>" 
                        class="btn btn-warning btn-sm">
                        <i class="fas fa-pencil-alt"></i>
                     </a> 
-                    <a href="<?php echo site_url('dashboard_abidkonveksi/hapus_jenis_kain/'.$jk->id_jenis_kain) ?>" 
-                       class="btn btn-danger btn-sm"
-                       onclick="return confirm('Yakin ingin menghapus data ini?')">
-                       <i class="fas fa-trash"></i>
-                    </a>
+                    <form action="<?php echo site_url('dashboard_abidkonveksi/hapus_jenis_kain/'.$jk->id_jenis_kain) ?>" method="post" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus data ini?')">
+                      <?php echo form_hidden($this->security->get_csrf_token_name(), $this->security->get_csrf_hash()); ?>
+                      <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+                    </form>
                   </td>
                 </tr>
                 <?php } ?>
@@ -49,6 +63,24 @@
       </div>
     </div>
 </main>
+
+<style>
+  .color-swatch-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 96px;
+  }
+
+  .color-swatch {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid #cbd5e1;
+    background: var(--swatch-color, #d1d5db);
+    display: inline-block;
+  }
+</style>
 
 <!-- DataTables -->
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">

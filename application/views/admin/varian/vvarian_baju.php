@@ -14,7 +14,6 @@
                 <tr>
                   <th>No</th>
                   <th>Nama Varian</th>
-                  <th>Produk</th>
                   <th>Harga Varian</th>
                   <th>Aksi</th>
                 </tr>
@@ -26,19 +25,17 @@
                 ?>
                 <tr>
                   <td><?php echo $no++ ?></td>
-                  <td><?php echo $v->nama_varian ?></td>
-                  <td><?php echo !empty($v->nama_produk) ? $v->nama_produk : 'Semua Produk'; ?></td>
+                  <td><?php echo htmlspecialchars($v->nama_varian, ENT_QUOTES, 'UTF-8'); ?></td>
                   <td><?php echo isset($v->harga_varian) && $v->harga_varian !== NULL ? "Rp. " . number_format($v->harga_varian, 0, ',', '.') : '-'; ?></td>
                   <td>
                     <a href="<?php echo site_url('dashboard_abidkonveksi/edit_varian_baju/'.$v->id_varian) ?>" 
                        class="btn btn-warning btn-sm">
                        <i class="fas fa-pencil-alt"></i>
                     </a> 
-                    <a href="<?php echo site_url('dashboard_abidkonveksi/hapus_varian_baju/'.$v->id_varian) ?>" 
-                       class="btn btn-danger btn-sm"
-                       onclick="return confirm('Yakin ingin menghapus data ini?')">
-                       <i class="fas fa-trash"></i>
-                    </a>
+                    <form action="<?php echo site_url('dashboard_abidkonveksi/hapus_varian_baju/'.$v->id_varian) ?>" method="post" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus data ini?')">
+                      <?php echo form_hidden($this->security->get_csrf_token_name(), $this->security->get_csrf_hash()); ?>
+                      <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+                    </form>
                   </td>
                 </tr>
                 <?php } ?>

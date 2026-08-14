@@ -53,7 +53,14 @@
  *
  * NOTE: If you change these, also change the error_reporting() code below
  */
-	define('ENVIRONMENT', isset($_SERVER['CI_ENV']) ? $_SERVER['CI_ENV'] : 'development');
+	$ci_environment = getenv('CI_ENV');
+	if ($ci_environment === FALSE || trim((string) $ci_environment) === '')
+	{
+		$server_name = isset($_SERVER['SERVER_NAME']) ? strtolower((string) $_SERVER['SERVER_NAME']) : '';
+		$is_localhost = in_array($server_name, array('localhost', '127.0.0.1', '::1'), TRUE);
+		$ci_environment = $is_localhost ? 'development' : 'production';
+	}
+	define('ENVIRONMENT', $ci_environment);
 
 /*
  *---------------------------------------------------------------

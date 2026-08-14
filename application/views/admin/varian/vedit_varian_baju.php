@@ -11,24 +11,12 @@
             <div class="card-body">
                 <?php foreach($varian as $v) { ?>
                 <form action="<?php echo site_url('dashboard_abidkonveksi/update_varian_baju')?>" method="post">
+                    <?php echo form_hidden($this->security->get_csrf_token_name(), $this->security->get_csrf_hash()); ?>
                     <input type="hidden" name="id_varian" value="<?php echo $v->id_varian ?>">
 
                     <div class="form-group mb-3">
                         <label>Nama Varian *</label>
                         <input type="text" class="form-control" name="nama_varian" value="<?php echo $v->nama_varian ?>" required>
-                    </div>
-
-                    <div class="form-group mb-3">
-                        <label>Produk</label>
-                        <select class="form-control" name="id_produk">
-                            <option value="">Semua Produk</option>
-                            <?php foreach ($produk as $p): ?>
-                                <option value="<?php echo $p->id_produk; ?>" <?php echo (isset($v->id_produk) && $v->id_produk == $p->id_produk) ? 'selected' : ''; ?>>
-                                    <?php echo $p->nama_produk; ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                        <small class="text-muted">Pilih "Semua Produk" jika varian ini bisa dipakai untuk semua produk.</small>
                     </div>
 
                     <div class="form-group mb-3">

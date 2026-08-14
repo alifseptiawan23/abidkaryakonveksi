@@ -168,6 +168,28 @@
             box-shadow: 0 5px 15px rgba(255, 255, 255, 0.2);
         }
 
+        .btn-google {
+            width: 100%;
+            display: block;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            padding: 13px 0;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            cursor: pointer;
+            margin-top: 12px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn-google:hover {
+            background: rgba(255, 255, 255, 0.14);
+            transform: translateY(-2px);
+        }
+
         /* Register Link */
         .register-link {
             display: block;
@@ -196,7 +218,7 @@
     <!-- Container Form Glassmorphism -->
     <div class="glass-card">
         <div class="brand-logo-wrap">
-            <img src="<?= base_url('assets/assets/img/logo%20abid%20karya%20warna%202.png') ?>" alt="Logo Abid Karya" class="brand-logo">
+            <img src="<?= base_url('assets/img/brand/logo-abid-karya-warna-2.png') ?>" alt="Logo Abid Karya" class="brand-logo">
         </div>
         
         <!-- Nama Perusahaan -->
@@ -212,6 +234,7 @@
 
         <!-- Form Login -->
         <form method="post" action="<?= site_url('auth/login_action') ?>">
+            <?php echo form_hidden($this->security->get_csrf_token_name(), $this->security->get_csrf_hash()); ?>
             <input type="hidden" name="redirect_to" value="<?= isset($redirect_to) ? htmlspecialchars($redirect_to, ENT_QUOTES, 'UTF-8') : '' ?>">
             
             <div class="input-group">
@@ -226,6 +249,8 @@
 
             <button type="submit" class="btn-login">Login</button>
         </form>
+
+        <a href="<?= site_url('auth/google' . (!empty($redirect_to) ? '?redirect=' . rawurlencode($redirect_to) : '')) ?>" class="btn-google">Login dengan Google</a>
 
         <!-- Link Daftar -->
         <a href="<?= site_url('auth/register' . (!empty($redirect_to) ? '?redirect=' . rawurlencode($redirect_to) : '')) ?>" class="register-link">Belum punya akun? <b>Daftar</b></a>

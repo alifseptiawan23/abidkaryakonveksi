@@ -5,46 +5,82 @@ class Customer_model extends CI_Model
 {
     public function all()
     {
+        $this->db->select("
+            id,
+            username,
+            email,
+            google_id,
+            CONCAT('USR-', LPAD(id, 3, '0')) AS kode_customer,
+            COALESCE(NULLIF(nama_lengkap, ''), username) AS nama_customer,
+            alamat,
+            no_wa AS no_hp
+        ", FALSE);
+        $this->db->where('role', 'user');
         $this->db->order_by('id', 'DESC');
-        return $this->db->get('customer');
+        return $this->db->get('users');
     }
 
     public function find_array($id)
     {
-        return $this->db->get_where('customer', array('id' => (int) $id))->row_array();
+        $this->db->select("
+            id,
+            username,
+            email,
+            google_id,
+            CONCAT('USR-', LPAD(id, 3, '0')) AS kode_customer,
+            COALESCE(NULLIF(nama_lengkap, ''), username) AS nama_customer,
+            alamat,
+            no_wa AS no_hp
+        ", FALSE);
+        return $this->db->get_where('users', array('id' => (int) $id, 'role' => 'user'))->row_array();
     }
 
     public function count_all()
     {
-        return (int) $this->db->count_all('customer');
+        return (int) $this->db->where('role', 'user')->count_all_results('users');
     }
 
     public function generate_code()
     {
-        $this->db->select_max('kode_customer');
-        $this->db->like('kode_customer', 'CUST-');
-        $hasil = $this->db->get('customer')->row();
-
-        $angka_baru = 1;
-        if (!empty($hasil->kode_customer)) {
-            $angka_baru = ((int) substr($hasil->kode_customer, 5)) + 1;
-        }
-
-        return 'CUST-' . str_pad($angka_baru, 3, '0', STR_PAD_LEFT);
+        $next_id = ((int) $this->db->select_max('id')->get('users')->row()->id) + 1;
+        return 'USR-' . str_pad($next_id, 3, '0', STR_PAD_LEFT);
     }
 
     public function insert($data)
     {
-        return $this->db->insert('customer', $data);
+        $username = strtolower(preg_replace('/[^a-z0-9_]/i', '', isset($data['nama_customer']) ? $data['nama_customer'] : 'user'));
+        if ($username === '') {
+            $username = 'user';
+        }
+
+        $base_username = $username;
+        $counter = 1;
+        while ($this->db->where('username', $username)->count_all_results('users') > 0) {
+            $username = $base_username . $counter;
+            $counter++;
+        }
+
+        return $this->db->insert('users', array(
+            'username' => $username,
+            'password' => password_hash((string) $data['password'], PASSWORD_DEFAULT),
+            'role' => 'user',
+            'nama_lengkap' => isset($data['nama_customer']) ? $data['nama_customer'] : '',
+            'alamat' => isset($data['alamat']) ? $data['alamat'] : '',
+            'no_wa' => isset($data['no_hp']) ? $data['no_hp'] : NULL
+        ));
     }
 
     public function update($id, $data)
     {
-        return $this->db->where('id', (int) $id)->update('customer', $data);
+        return $this->db->where('id', (int) $id)->update('users', array(
+            'nama_lengkap' => isset($data['nama_customer']) ? $data['nama_customer'] : '',
+            'alamat' => isset($data['alamat']) ? $data['alamat'] : '',
+            'no_wa' => isset($data['no_hp']) ? $data['no_hp'] : NULL
+        ));
     }
 
     public function delete($id)
     {
-        return $this->db->where('id', (int) $id)->delete('customer');
+        return $this->db->where('id', (int) $id)->where('role', 'user')->delete('users');
     }
 }

@@ -18,6 +18,7 @@
 
                 <?php foreach($warna as $w) { ?>
                 <form action="<?php echo site_url('dashboard_abidkonveksi/update_warna')?>" method="post">
+                    <?php echo form_hidden($this->security->get_csrf_token_name(), $this->security->get_csrf_hash()); ?>
                     <input type="hidden" name="id_warna" value="<?php echo $w->id_warna ?>">
 
                     <div class="form-group mb-3">
@@ -32,19 +33,6 @@
                             <input type="text" class="form-control js-kode-warna-input" id="hex_color_<?php echo $w->id_warna; ?>" name="hex_color" value="<?php echo !empty($w->hex_color) ? htmlspecialchars($w->hex_color, ENT_QUOTES, 'UTF-8') : '#000000'; ?>" placeholder="Contoh: #FF5733" pattern="^#([A-Fa-f0-9]{6})$" maxlength="50" required>
                         </div>
                         <small class="text-muted">Gunakan format hex, misalnya <code>#FF5733</code>.</small>
-                    </div>
-
-                    <div class="form-group mb-3">
-                        <label>Jenis Kain</label>
-                        <select class="form-control" name="id_jenis_kain">
-                            <option value="">Semua Jenis Kain</option>
-                            <?php foreach ($jenis_kain as $jk): ?>
-                                <option value="<?php echo $jk->id_jenis_kain; ?>" <?php echo (isset($w->id_jenis_kain) && $w->id_jenis_kain == $jk->id_jenis_kain) ? 'selected' : ''; ?>>
-                                    <?php echo $jk->nama_kain; ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                        <small class="text-muted">Warna akan mengikuti jenis kain yang dipilih.</small>
                     </div>
 
                     <div class="form-group mt-4">

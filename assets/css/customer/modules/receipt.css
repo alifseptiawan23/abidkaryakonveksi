@@ -1,0 +1,722 @@
+.receipt-preview-overlay {
+    position: fixed;
+    inset: 0;
+    display: none;
+    padding: 1rem;
+    background: rgba(0, 29, 57, 0.58);
+    z-index: 3000;
+    overflow-y: auto;
+}
+
+.receipt-preview-overlay.is-open {
+    display: block;
+}
+
+.receipt-preview-dialog {
+    width: min(100%, 760px);
+    margin: 0 auto;
+}
+
+.receipt-direct-page {
+    margin: 0;
+    background: #eef2f7;
+    color: #1f2937;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.receipt-direct-toolbar {
+    width: min(100%, 760px);
+    margin: 18px auto 0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.receipt-direct-page .receipt-sheet.invoice-sheet {
+    margin-top: 12px;
+}
+
+.admin-portal-body .receipt-preview-dialog {
+    padding-top: 0.75rem;
+}
+
+.receipt-preview-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    margin-bottom: 0.8rem;
+}
+
+.receipt-sheet.invoice-sheet {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto 2rem;
+    padding: 22px 26px 28px;
+    border-radius: 0;
+    background: #ffffff;
+    color: #1f2937;
+    font-family: Arial, Helvetica, sans-serif;
+    box-shadow: 0 18px 60px rgba(15, 23, 42, 0.18);
+}
+
+.receipt-source-user {
+    font-family: Arial, Helvetica, sans-serif !important;
+    line-height: 1.35 !important;
+}
+
+.receipt-source-user,
+.receipt-source-user * {
+    box-sizing: border-box;
+}
+
+.receipt-source-user h1,
+.receipt-source-user h2,
+.receipt-source-user h3,
+.receipt-source-user h4,
+.receipt-source-user p {
+    font-family: Arial, Helvetica, sans-serif !important;
+}
+
+.receipt-sheet .invoice-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 2px solid #263d7a;
+    padding-bottom: 12px;
+}
+
+.receipt-sheet .invoice-logo {
+    width: 64px;
+    height: 64px;
+    display: block;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.receipt-sheet .brand-block h1 {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    color: #1e2b62;
+}
+
+.receipt-sheet .brand-block p {
+    margin: 3px 0 0;
+    font-size: 11px;
+    color: #374151;
+}
+
+.receipt-sheet .invoice-title {
+    text-align: center;
+    margin: 18px 0 14px;
+}
+
+.receipt-sheet .invoice-title h2 {
+    margin: 0;
+    font-size: 26px;
+    letter-spacing: 0.6px;
+    color: #1e2b62;
+    font-weight: 800;
+}
+
+.receipt-sheet .top-meta {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+    align-items: stretch;
+}
+
+.receipt-sheet .meta-card {
+    border: 1px solid #cbd5e1;
+    padding: 10px 12px;
+    min-width: 0;
+    background: #ffffff;
+}
+
+.receipt-sheet .meta-card h3 {
+    margin: 0 0 7px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #1e2b62;
+    text-transform: uppercase;
+}
+
+.receipt-sheet .meta-card p {
+    margin: 3px 0;
+    font-size: 11.5px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.receipt-sheet .invoice-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+    table-layout: fixed;
+}
+
+.receipt-sheet .invoice-table th,
+.receipt-sheet .invoice-table td {
+    border: 1px solid #94a3b8;
+    padding: 7px 6px;
+    font-size: 11px;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+.receipt-sheet .invoice-table th {
+    background: #edf3ff;
+    text-align: center;
+    color: #1e2b62;
+    font-weight: 700;
+}
+
+.receipt-sheet .text-center {
+    text-align: center;
+}
+
+.receipt-sheet .size-box {
+    margin-top: 10px;
+    border: 1px solid #cbd5e1;
+    padding: 8px 10px;
+    font-size: 11.5px;
+}
+
+.receipt-sheet .size-box strong {
+    color: #1e2b62;
+}
+
+.receipt-sheet .receipt-extra-grid {
+    display: grid;
+    grid-template-columns: 1fr 0.65fr;
+    gap: 10px;
+    margin-top: 10px;
+    align-items: start;
+}
+
+.receipt-sheet .receipt-extra-grid .size-box {
+    margin-top: 0;
+}
+
+.receipt-sheet .receipt-extra-grid .size-box:only-child {
+    grid-column: 1 / -1;
+}
+
+.receipt-sheet .receipt-summary-card {
+    margin-top: 12px;
+    width: 100%;
+    border: 1px solid #1e2b62 !important;
+    background: #f8fbff !important;
+    padding: 9px 10px !important;
+    font-size: 11.5px !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+.receipt-sheet .receipt-summary-title {
+    margin: 0 0 6px !important;
+    color: #1e2b62 !important;
+    font-size: 11.5px !important;
+    line-height: 1.2 !important;
+    font-weight: 800 !important;
+    text-transform: uppercase !important;
+}
+
+.receipt-sheet .receipt-summary-row {
+    display: flex !important;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 0;
+    border-bottom: 1px solid #dbe6f5;
+}
+
+.receipt-sheet .receipt-summary-row:last-child {
+    border-bottom: 0;
+}
+
+.receipt-sheet .receipt-summary-row span:last-child {
+    font-weight: 700;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.receipt-sheet .receipt-summary-total {
+    margin-top: 6px;
+    padding: 8px 0 0;
+    border-top: 2px solid #1e2b62;
+    color: #111827;
+    font-size: 12.5px;
+    font-weight: 800;
+}
+
+.receipt-sheet .design-box {
+    margin-top: 12px;
+}
+
+.receipt-sheet .design-box div {
+    margin-top: 8px;
+}
+
+.receipt-sheet .design-box img {
+    max-width: 180px;
+    width: 100%;
+    height: auto;
+    border: 1px solid #cbd5e1;
+    padding: 6px;
+    background: #fff;
+}
+
+.receipt-sheet .invoice-footer {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 16px;
+    align-items: end;
+}
+
+.receipt-sheet .payment-box h4,
+.receipt-sheet .signature-box h4 {
+    margin: 0 0 7px;
+    font-size: 13px;
+    color: #1e2b62;
+    font-weight: 800;
+}
+
+.receipt-sheet .payment-box p,
+.receipt-sheet .signature-box p {
+    margin: 3px 0;
+    font-size: 11.5px;
+}
+
+.receipt-sheet .payment-box .account {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.receipt-sheet .signature-box {
+    text-align: center;
+}
+
+.receipt-sheet .stamp {
+    width: 82px;
+    height: 82px;
+    margin: 8px auto 6px;
+    border: 2px solid #3b82f6;
+    color: #1e40af;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 800;
+    transform: rotate(-8deg);
+}
+
+.receipt-sheet .signature-name {
+    margin-top: 8px;
+    font-weight: 700;
+}
+
+.text-order-link.receipt-preview-trigger {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+#receiptPrintMount {
+    display: none;
+}
+
+@media screen and (max-width: 768px) {
+    .receipt-preview-overlay {
+        padding: 0.75rem;
+    }
+
+    .receipt-sheet.invoice-sheet {
+        padding: 18px 14px 22px;
+    }
+
+    .receipt-sheet .invoice-header,
+    .receipt-sheet .top-meta,
+    .receipt-sheet .receipt-extra-grid,
+    .receipt-sheet .invoice-footer {
+        grid-template-columns: 1fr;
+        display: grid;
+    }
+
+    .receipt-sheet .invoice-header {
+        justify-items: start;
+    }
+
+    .receipt-sheet .invoice-title h2 {
+        font-size: 22px;
+    }
+
+    .receipt-sheet .invoice-table {
+        table-layout: auto;
+    }
+
+    .receipt-sheet .invoice-table th,
+    .receipt-sheet .invoice-table td {
+        font-size: 9.5px;
+        padding: 5px 4px;
+    }
+}
+
+@media print {
+    @page {
+        size: 100mm 210mm;
+        margin: 4mm;
+    }
+
+    body.receipt-printing {
+        background: #fff !important;
+        margin: 0 !important;
+        overflow: visible !important;
+    }
+
+    body.receipt-direct-page {
+        background: #fff !important;
+    }
+
+    .receipt-direct-toolbar {
+        display: none !important;
+    }
+
+    body.receipt-printing > :not(#receiptPrintMount) {
+        display: none !important;
+    }
+
+    body.receipt-printing .customer-shell,
+    body.receipt-printing .sb-topnav,
+    body.receipt-printing .admin-topbar,
+    body.receipt-printing #layoutSidenav_nav,
+    body.receipt-printing #layoutSidenav_content,
+    body.receipt-printing .receipt-preview-overlay {
+        display: none !important;
+    }
+
+    body.receipt-printing #receiptPrintMount {
+        display: block !important;
+        width: 92mm;
+        min-height: 0;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        position: static !important;
+        overflow: visible !important;
+    }
+
+    body.receipt-printing #receiptPrintMount .receipt-sheet.invoice-sheet {
+        width: 92mm;
+        max-width: none;
+        min-height: 0;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        color: #111827;
+        font-size: 7.4px;
+        line-height: 1.18;
+    }
+
+    body.receipt-printing #receiptPrintMount .invoice-header {
+        gap: 5px;
+        padding-bottom: 4px;
+        border-bottom-width: 1.5px;
+    }
+
+    body.receipt-printing #receiptPrintMount .invoice-logo {
+        width: 14mm;
+        height: 14mm;
+    }
+
+    body.receipt-printing #receiptPrintMount .brand-block h1 {
+        font-size: 8.5px;
+        letter-spacing: 0.3px;
+    }
+
+    body.receipt-printing #receiptPrintMount .brand-block p {
+        margin-top: 1px;
+        font-size: 6.5px;
+    }
+
+    body.receipt-printing #receiptPrintMount .invoice-title {
+        margin: 4px 0;
+    }
+
+    body.receipt-printing #receiptPrintMount .invoice-title h2 {
+        font-size: 12px;
+        letter-spacing: 0.5px;
+    }
+
+    body.receipt-printing #receiptPrintMount .top-meta {
+        grid-template-columns: 1.2fr 1fr;
+        gap: 3px;
+        margin-bottom: 4px;
+    }
+
+    body.receipt-printing #receiptPrintMount .meta-card {
+        padding: 3px 4px;
+    }
+
+    body.receipt-printing #receiptPrintMount .meta-card h3 {
+        margin-bottom: 3px;
+        font-size: 6.8px;
+    }
+
+    body.receipt-printing #receiptPrintMount .meta-card p {
+        margin: 1px 0;
+        font-size: 6.6px;
+        line-height: 1.15;
+    }
+
+    body.receipt-printing #receiptPrintMount .invoice-table {
+        margin-top: 4px;
+        table-layout: auto;
+    }
+
+    body.receipt-printing #receiptPrintMount .invoice-table th,
+    body.receipt-printing #receiptPrintMount .invoice-table td {
+        font-size: 5.9px;
+        padding: 2px 1.5px;
+    }
+
+    body.receipt-printing #receiptPrintMount .size-box {
+        margin-top: 4px;
+        padding: 3px 4px;
+        font-size: 6.8px;
+    }
+
+    body.receipt-printing #receiptPrintMount .receipt-extra-grid {
+        grid-template-columns: 1fr 0.65fr;
+        gap: 4px;
+        margin-top: 4px;
+    }
+
+    body.receipt-printing #receiptPrintMount .receipt-summary-card {
+        margin-top: 4px;
+        padding: 4px 5px;
+        font-size: 6.8px;
+    }
+
+    body.receipt-printing #receiptPrintMount .receipt-summary-title {
+        margin-bottom: 2px;
+        font-size: 6.9px;
+    }
+
+    body.receipt-printing #receiptPrintMount .receipt-summary-row {
+        padding: 1.5px 0;
+        gap: 4px;
+    }
+
+    body.receipt-printing #receiptPrintMount .receipt-summary-total {
+        margin-top: 2px;
+        padding-top: 3px;
+        font-size: 7.2px;
+    }
+
+    body.receipt-printing #receiptPrintMount .design-box img {
+        max-width: 20mm;
+        padding: 2px;
+    }
+
+    body.receipt-printing #receiptPrintMount .invoice-footer {
+        margin-top: 5px;
+        grid-template-columns: 1fr 0.7fr;
+        gap: 5px;
+    }
+
+    body.receipt-printing #receiptPrintMount .payment-box h4,
+    body.receipt-printing #receiptPrintMount .signature-box h4 {
+        margin-bottom: 2px;
+        font-size: 7px;
+    }
+
+    body.receipt-printing #receiptPrintMount .payment-box p,
+    body.receipt-printing #receiptPrintMount .signature-box p {
+        margin: 1px 0;
+        font-size: 6.4px;
+    }
+
+    body.receipt-printing #receiptPrintMount .payment-box .account {
+        font-size: 7.5px;
+        letter-spacing: 0.4px;
+    }
+
+    body.receipt-printing #receiptPrintMount .stamp {
+        width: 15mm;
+        height: 15mm;
+        margin: 2px auto;
+        border-width: 1.5px;
+        font-size: 8px;
+    }
+
+    body.receipt-direct-page .receipt-sheet.invoice-sheet {
+        width: 92mm;
+        max-width: none;
+        margin: 0 auto;
+        padding: 0;
+        box-shadow: none;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        color: #111827;
+        font-size: 7.4px;
+        line-height: 1.18;
+    }
+
+    body.receipt-direct-page .invoice-header {
+        gap: 5px;
+        padding-bottom: 4px;
+        border-bottom-width: 1.5px;
+    }
+
+    body.receipt-direct-page .invoice-logo {
+        width: 14mm;
+        height: 14mm;
+    }
+
+    body.receipt-direct-page .brand-block h1 {
+        font-size: 8.5px;
+        letter-spacing: 0.3px;
+    }
+
+    body.receipt-direct-page .brand-block p {
+        margin-top: 1px;
+        font-size: 6.5px;
+    }
+
+    body.receipt-direct-page .invoice-title {
+        margin: 4px 0;
+    }
+
+    body.receipt-direct-page .invoice-title h2 {
+        font-size: 12px;
+        letter-spacing: 0.5px;
+    }
+
+    body.receipt-direct-page .top-meta {
+        grid-template-columns: 1.2fr 1fr;
+        gap: 3px;
+        margin-bottom: 4px;
+    }
+
+    body.receipt-direct-page .meta-card {
+        padding: 3px 4px;
+    }
+
+    body.receipt-direct-page .meta-card h3 {
+        margin-bottom: 3px;
+        font-size: 6.8px;
+    }
+
+    body.receipt-direct-page .meta-card p {
+        margin: 1px 0;
+        font-size: 6.6px;
+        line-height: 1.15;
+    }
+
+    body.receipt-direct-page .invoice-table {
+        margin-top: 4px;
+        table-layout: auto;
+    }
+
+    body.receipt-direct-page .invoice-table th,
+    body.receipt-direct-page .invoice-table td {
+        font-size: 5.9px;
+        padding: 2px 1.5px;
+    }
+
+    body.receipt-direct-page .size-box {
+        margin-top: 4px;
+        padding: 3px 4px;
+        font-size: 6.8px;
+    }
+
+    body.receipt-direct-page .receipt-extra-grid {
+        grid-template-columns: 1fr 0.65fr;
+        gap: 4px;
+        margin-top: 4px;
+    }
+
+    body.receipt-direct-page .receipt-summary-card {
+        margin-top: 4px;
+        padding: 4px 5px !important;
+        font-size: 6.8px !important;
+    }
+
+    body.receipt-direct-page .receipt-summary-title {
+        margin-bottom: 2px !important;
+        font-size: 6.9px !important;
+    }
+
+    body.receipt-direct-page .receipt-summary-row {
+        padding: 1.5px 0;
+        gap: 4px;
+    }
+
+    body.receipt-direct-page .receipt-summary-total {
+        margin-top: 2px;
+        padding-top: 3px;
+        font-size: 7.2px;
+    }
+
+    body.receipt-direct-page .design-box img {
+        max-width: 20mm;
+        padding: 2px;
+    }
+
+    body.receipt-direct-page .invoice-footer {
+        margin-top: 5px;
+        grid-template-columns: 1fr 0.7fr;
+        gap: 5px;
+    }
+
+    body.receipt-direct-page .payment-box h4,
+    body.receipt-direct-page .signature-box h4 {
+        margin-bottom: 2px;
+        font-size: 7px;
+    }
+
+    body.receipt-direct-page .payment-box p,
+    body.receipt-direct-page .signature-box p {
+        margin: 1px 0;
+        font-size: 6.4px;
+    }
+
+    body.receipt-direct-page .payment-box .account {
+        font-size: 7.5px;
+        letter-spacing: 0.4px;
+    }
+
+    body.receipt-direct-page .stamp {
+        width: 15mm;
+        height: 15mm;
+        margin: 2px auto;
+        border-width: 1.5px;
+        font-size: 8px;
+    }
+}
+/* Status badge is also available in direct-print mode. */
+.receipt-status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-weight: 800;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.receipt-status-badge[data-order-status="Menunggu Konfirmasi"] { border-color: #f4c453; background: #fff4cc; color: #875600; }
+.receipt-status-badge[data-order-status="Menunggu DP"] { border-color: #fdba74; background: #ffedd5; color: #9a3412; }
+.receipt-status-badge[data-order-status="Proses"] { border-color: #93c5fd; background: #dbeafe; color: #1d4ed8; }
+.receipt-status-badge[data-order-status="Pelunasan"] { border-color: #c4b5fd; background: #ede9fe; color: #6d28d9; }
+.receipt-status-badge[data-order-status="Selesai"] { border-color: #86efac; background: #dcfce7; color: #166534; }
+.receipt-status-badge[data-order-status="Batal"] { border-color: #fca5a5; background: #fee2e2; color: #b91c1c; }

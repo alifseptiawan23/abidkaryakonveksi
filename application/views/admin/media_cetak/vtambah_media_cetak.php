@@ -10,20 +10,15 @@
 
             <div class="card-body">
                 <form action="<?php echo site_url('dashboard_abidkonveksi/simpan_media_cetak')?>" method="post">
+                    <?php echo form_hidden($this->security->get_csrf_token_name(), $this->security->get_csrf_hash()); ?>
                     <div class="form-group mb-3">
                         <label>Nama Media Cetak *</label>
                         <input type="text" class="form-control" name="nama_media_cetak" placeholder="Contoh: Sablon / Bordir" required>
                     </div>
 
                     <div class="form-group mb-3">
-                        <label>Produk</label>
-                        <select class="form-control" name="id_produk">
-                            <option value="">Semua Produk</option>
-                            <?php foreach ($produk as $p): ?>
-                                <option value="<?php echo $p->id_produk; ?>"><?php echo $p->nama_produk; ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                        <small class="text-muted">Pilih "Semua Produk" jika media cetak ini bisa dipakai untuk semua produk.</small>
+                        <label>Harga Media Cetak</label>
+                        <input type="number" class="form-control" name="harga_media_cetak" placeholder="Opsional" min="0">
                     </div>
 
                     <div class="form-group mt-4">

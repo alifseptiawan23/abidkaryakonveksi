@@ -30,12 +30,27 @@ class Dashboard extends MY_Admin_Controller
             $chart_qty_data[] = isset($monthly_map[$month]) ? $monthly_map[$month]['total_qty'] : 0;
         }
 
+        $fabric_recommendations = $this->order_model->fabric_purchase_recommendations(6);
+        $fabric_chart_labels = array();
+        $fabric_chart_data = array();
+
+        foreach ($fabric_recommendations as $fabric) {
+            $fabric_chart_labels[] = $fabric->nama_kain;
+            $fabric_chart_data[] = (int) $fabric->estimasi_minggu_depan;
+        }
+
         $this->render_admin('template/content', array(
             'summary' => $this->order_model->dashboard_summary(),
-            'dashboard_orders' => $this->order_model->dashboard_orders(8)->result(),
+            'attention_orders' => $this->order_model->attention_orders(6)->result(),
+            'status_breakdown' => $this->order_model->status_breakdown()->result(),
+            'fabric_recommendations' => $fabric_recommendations,
+            'top_fabric_colors' => $this->order_model->top_fabric_colors(8)->result(),
+            'top_products' => $this->order_model->top_products(5)->result(),
             'month_labels' => $month_labels,
             'chart_order_data' => $chart_order_data,
-            'chart_qty_data' => $chart_qty_data
+            'chart_qty_data' => $chart_qty_data,
+            'fabric_chart_labels' => $fabric_chart_labels,
+            'fabric_chart_data' => $fabric_chart_data
         ));
     }
 }

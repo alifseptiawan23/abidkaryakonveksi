@@ -24,6 +24,9 @@
                   <th>No</th>
                   <th>Kode Customer</th>
                   <th>Nama Customer</th>
+                  <th>Username</th>
+                  <th>Email</th>
+                  <th>Login</th>
                   <th>Alamat</th>
                   <th>No HP</th>
                   <th width="100px" class="text-center">Aksi</th>
@@ -39,11 +42,20 @@
                   <td><?php echo $no++ ?></td>
 
                   <!-- KODE CUSTOMER -->
-                  <td><?php echo isset($c->kode_customer) ? $c->kode_customer : '-' ?></td>
+                  <td><?php echo htmlspecialchars(!empty($c->kode_customer) ? $c->kode_customer : '-', ENT_QUOTES, 'UTF-8'); ?></td>
 
-                  <td><?php echo $c->nama_customer ?></td>                 
-                  <td><?php echo $c->alamat ?></td>
-                  <td><?php echo $c->no_hp ?></td>
+                  <td><?php echo htmlspecialchars(!empty($c->nama_customer) ? $c->nama_customer : '-', ENT_QUOTES, 'UTF-8'); ?></td>
+                  <td><?php echo htmlspecialchars(!empty($c->username) ? $c->username : '-', ENT_QUOTES, 'UTF-8'); ?></td>
+                  <td><?php echo htmlspecialchars(!empty($c->email) ? $c->email : '-', ENT_QUOTES, 'UTF-8'); ?></td>
+                  <td>
+                    <?php if (!empty($c->google_id)): ?>
+                      <span class="badge bg-success">Google</span>
+                    <?php else: ?>
+                      <span class="badge bg-secondary">Manual</span>
+                    <?php endif; ?>
+                  </td>
+                  <td><?php echo htmlspecialchars(!empty($c->alamat) ? $c->alamat : '-', ENT_QUOTES, 'UTF-8'); ?></td>
+                  <td><?php echo htmlspecialchars(!empty($c->no_hp) ? $c->no_hp : '-', ENT_QUOTES, 'UTF-8'); ?></td>
 
                   <td class="text-center">
                     <a href="<?php echo site_url('dashboard_abidkonveksi/edit_customer/'.$c->id) ?>" 
@@ -51,11 +63,10 @@
                       <i class="fas fa-pencil"></i>                                 
                     </a> 
 
-                    <a href="<?php echo site_url('dashboard_abidkonveksi/hapus_customer/'.$c->id) ?>" 
-                       class="btn btn-danger btn-sm mx-1"
-                       onclick="return confirm('Yakin ingin menghapus customer ini?')">
-                       <i class="fas fa-trash"></i>
-                    </a>
+                    <form action="<?php echo site_url('dashboard_abidkonveksi/hapus_customer/'.$c->id) ?>" method="post" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus customer ini?')">
+                      <?php echo form_hidden($this->security->get_csrf_token_name(), $this->security->get_csrf_hash()); ?>
+                      <button type="submit" class="btn btn-danger btn-sm mx-1"><i class="fas fa-trash"></i></button>
+                    </form>
                   </td>
 
                 </tr>

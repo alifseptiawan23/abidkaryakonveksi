@@ -17,7 +17,7 @@ class Warna extends MY_Admin_Controller
 
     public function tambah()
     {
-        $this->render_admin('warna/vtambah_warna', array('jenis_kain' => $this->reference_model->jenis_kain()->result()));
+        $this->render_admin('warna/vtambah_warna');
     }
 
     public function simpan()
@@ -25,8 +25,7 @@ class Warna extends MY_Admin_Controller
         $hex_color = $this->validated_hex('dashboard_abidkonveksi/tambah_warna');
         $this->master_model->insert('warna', array(
             'nama_warna' => $this->input->post('nama_warna'),
-            'hex_color' => $hex_color,
-            'id_jenis_kain' => $this->input->post('id_jenis_kain') !== '' ? $this->input->post('id_jenis_kain') : NULL
+            'hex_color' => $hex_color
         ));
         $this->session->set_flashdata('success', 'Warna sudah ditambahkan.');
         redirect('dashboard_abidkonveksi/lihat_warna');
@@ -35,8 +34,7 @@ class Warna extends MY_Admin_Controller
     public function edit($id)
     {
         $this->render_admin('warna/vedit_warna', array(
-            'warna' => $this->master_model->find('warna', array('id_warna' => (int) $id))->result(),
-            'jenis_kain' => $this->reference_model->jenis_kain()->result()
+            'warna' => $this->master_model->find('warna', array('id_warna' => (int) $id))->result()
         ));
     }
 
@@ -46,8 +44,7 @@ class Warna extends MY_Admin_Controller
         $hex_color = $this->validated_hex('dashboard_abidkonveksi/edit_warna/' . $id);
         $this->master_model->update('warna', array('id_warna' => $id), array(
             'nama_warna' => $this->input->post('nama_warna'),
-            'hex_color' => $hex_color,
-            'id_jenis_kain' => $this->input->post('id_jenis_kain') !== '' ? $this->input->post('id_jenis_kain') : NULL
+            'hex_color' => $hex_color
         ));
         $this->session->set_flashdata('success', 'Warna sudah diperbarui.');
         redirect('dashboard_abidkonveksi/lihat_warna');
@@ -55,6 +52,8 @@ class Warna extends MY_Admin_Controller
 
     public function hapus($id)
     {
+        $this->require_post_request();
+
         $this->master_model->delete('warna', array('id_warna' => (int) $id));
         $this->session->set_flashdata('success', 'Warna sudah dihapus.');
         redirect('dashboard_abidkonveksi/lihat_warna');

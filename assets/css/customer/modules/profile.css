@@ -1,0 +1,219 @@
+﻿/* Customer profile page */
+    .profile-overview {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        background: #0f3d66;
+        color: #fff;
+        border-radius: 18px;
+        padding: 22px;
+        margin-bottom: 20px;
+        box-shadow: 0 18px 40px rgba(15, 61, 102, 0.16);
+    }
+
+    .profile-identity {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-width: 0;
+    }
+
+    .profile-avatar {
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: #fbbf24;
+        color: #0f172a;
+        font-size: 24px;
+        font-weight: 800;
+        flex: 0 0 auto;
+    }
+
+    .profile-identity h3 {
+        margin: 2px 0;
+        font-size: 22px;
+        color: #fff;
+    }
+
+    .profile-identity p {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.78);
+    }
+
+    .profile-badges {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+
+    .profile-badges .status-chip {
+        background: rgba(255, 255, 255, 0.16);
+        color: #fff;
+    }
+
+    .profile-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .profile-full {
+        grid-column: 1 / -1;
+    }
+
+    .customer-input {
+        width: 100%;
+        border: 1px solid rgba(15, 23, 42, 0.12);
+        border-radius: 12px;
+        padding: 12px 14px;
+        color: #0f172a;
+        background: #fff;
+    }
+
+    .customer-input[readonly] {
+        background: #f8fafc;
+        color: #64748b;
+    }
+
+    .profile-field-note {
+        display: block;
+        margin-top: 6px;
+        color: #64748b;
+        font-size: 0.84rem;
+    }
+
+    .source-label {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: 2px 8px;
+        margin-left: 6px;
+        background: #e0f2fe;
+        color: #075985;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .required-mark {
+        color: #dc2626;
+    }
+
+    .profile-warning {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        background: #fff7ed;
+        color: #9a3412;
+        border: 1px solid #fed7aa;
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 18px;
+    }
+
+    .profile-actions {
+        display: grid;
+        grid-template-columns: 290px 180px;
+        gap: 12px;
+        align-items: center;
+        margin-top: 22px;
+    }
+
+    .profile-actions .customer-submit-btn {
+        width: 100%;
+        height: 72px;
+        min-width: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+        padding: 0 24px;
+        line-height: 1;
+    }
+
+    .profile-secondary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 72px;
+        border-radius: 14px;
+        padding: 0 24px;
+        border: 1px solid rgba(15, 23, 42, 0.18);
+        background: #ffffff;
+        color: #0f3d66;
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1;
+        text-decoration: none;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .profile-secondary-btn:hover {
+        background: #f8fafc;
+        color: #0f3d66;
+        transform: translateY(-1px);
+        box-shadow: 0 12px 22px rgba(15, 23, 42, 0.08);
+        text-decoration: none;
+    }
+
+    @media (max-width: 768px) {
+        .profile-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-overview {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .profile-badges {
+            justify-content: flex-start;
+        }
+
+        .profile-actions {
+            align-items: stretch;
+            grid-template-columns: 1fr;
+        }
+
+        .profile-actions .customer-submit-btn {
+            width: 100%;
+        }
+
+    .profile-secondary-btn {
+        width: 100%;
+    }
+
+}
+
+@media (max-width: 575px) {
+    .profile-overview {
+        gap: 14px;
+        border-radius: 14px;
+        padding: 16px;
+    }
+
+    .profile-identity {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .profile-avatar {
+        width: 50px;
+        height: 50px;
+        font-size: 20px;
+    }
+
+    .profile-identity h3 {
+        font-size: 18px;
+    }
+
+    .profile-actions .customer-submit-btn,
+    .profile-secondary-btn {
+        height: 56px;
+        font-size: 16px;
+    }
+}

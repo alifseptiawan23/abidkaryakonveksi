@@ -7,7 +7,6 @@ class Media_cetak extends MY_Admin_Controller
     {
         parent::__construct();
         $this->load->model('admin/Reference_model', 'reference_model');
-        $this->load->model('admin/Product_model', 'product_model');
         $this->load->model('admin/Master_model', 'master_model');
     }
 
@@ -18,14 +17,14 @@ class Media_cetak extends MY_Admin_Controller
 
     public function tambah()
     {
-        $this->render_admin('media_cetak/vtambah_media_cetak', array('produk' => $this->product_model->catalog()->result()));
+        $this->render_admin('media_cetak/vtambah_media_cetak');
     }
 
     public function simpan()
     {
         $this->master_model->insert('media_cetak', array(
             'nama_media_cetak' => $this->input->post('nama_media_cetak'),
-            'id_produk' => $this->input->post('id_produk') !== '' ? $this->input->post('id_produk') : NULL
+            'harga_media_cetak' => $this->input->post('harga_media_cetak') !== '' ? $this->input->post('harga_media_cetak') : 0
         ));
         $this->session->set_flashdata('success', 'Media cetak sudah ditambahkan.');
         redirect('dashboard_abidkonveksi/lihat_media_cetak');
@@ -34,8 +33,7 @@ class Media_cetak extends MY_Admin_Controller
     public function edit($id)
     {
         $this->render_admin('media_cetak/vedit_media_cetak', array(
-            'media_cetak' => $this->master_model->find('media_cetak', array('id_media_cetak' => (int) $id))->result(),
-            'produk' => $this->product_model->catalog()->result()
+            'media_cetak' => $this->master_model->find('media_cetak', array('id_media_cetak' => (int) $id))->result()
         ));
     }
 
@@ -43,7 +41,7 @@ class Media_cetak extends MY_Admin_Controller
     {
         $this->master_model->update('media_cetak', array('id_media_cetak' => $this->input->post('id_media_cetak')), array(
             'nama_media_cetak' => $this->input->post('nama_media_cetak'),
-            'id_produk' => $this->input->post('id_produk') !== '' ? $this->input->post('id_produk') : NULL
+            'harga_media_cetak' => $this->input->post('harga_media_cetak') !== '' ? $this->input->post('harga_media_cetak') : 0
         ));
         $this->session->set_flashdata('success', 'Media cetak sudah diperbarui.');
         redirect('dashboard_abidkonveksi/lihat_media_cetak');
@@ -51,6 +49,8 @@ class Media_cetak extends MY_Admin_Controller
 
     public function hapus($id)
     {
+        $this->require_post_request();
+
         $this->master_model->delete('media_cetak', array('id_media_cetak' => (int) $id));
         $this->session->set_flashdata('success', 'Media cetak sudah dihapus.');
         redirect('dashboard_abidkonveksi/lihat_media_cetak');
